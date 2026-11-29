@@ -145,7 +145,14 @@ textarea.inp:focus { padding: 11px; }
 /* Setup */
 .setup { padding: 40px 0 80px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
 .setup > .top { width: 100%; padding: 0 48px; display: flex; justify-content: space-between; align-items: center; }
-.setup .col { width: var(--setup-column); max-width: calc(100% - 32px); display: flex; flex-direction: column; gap: 32px; padding-top: 48px; }
+/* Sand backdrop behind setup; every bit of text sits on a solid surface above it. */
+.fx-field { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; pointer-events: none; }
+.setup > :not(.fx-field) { position: relative; z-index: 1; }
+.setup > .top > * { background: var(--surface-canvas); padding: 4px 8px; margin: -4px -8px; }
+.setup .col {
+  width: calc(var(--setup-column) + 98px); max-width: calc(100% - 32px); display: flex; flex-direction: column; gap: 32px;
+  margin-top: 48px; padding: 40px 48px 48px; background: var(--surface-canvas); border: 1px solid var(--stroke-subtle);
+}
 .steps { display: flex; flex-direction: column; gap: 8px; }
 .bars { display: flex; gap: 4px; }
 .bars i { flex: 1; height: 4px; background: var(--stroke-subtle); position: relative; overflow: hidden; }
@@ -388,6 +395,7 @@ textarea.inp:focus { padding: 11px; }
   .nav a { flex: none; }
   .main { padding: 24px 16px 80px; }
   .setup > .top { padding: 0 16px; }
+  .setup .col { margin-top: 24px; padding: 24px 16px 32px; }
   .final, .grid2, .pkg { grid-template-columns: 1fr; }
   .sentcard { flex-direction: column; }
   .sentcard .art { width: auto; min-height: 200px; }

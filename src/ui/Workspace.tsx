@@ -16,9 +16,9 @@ const NAV: { key: NavKey; label: string; icon: IconName }[] = [
   { key: 'details', label: 'Claim details', icon: 'shield' },
 ];
 
-function ThemeToggle() {
+export function ThemeToggle() {
   // index.html sets data-theme before first paint
-  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark');
+  const [dark, setDark] = useState(() => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark');
   const toggle = () => {
     const next = dark ? 'light' : 'dark';
     localStorage.setItem('intuition-theme', next);

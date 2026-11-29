@@ -13,6 +13,7 @@ import { useClaim } from '../lib/store';
 import { closedUntil } from '../lib/totals';
 import { BUSINESS_TYPES, LOSS_CAUSES, type Claim, type PolicyField } from '../types';
 import { Button, Checkbox, DateField, FileRow, Money, MoneyField, Options, Pill, SelectField, TextArea, TextField, TextLink, Upload, useFilePicker } from '../ui/controls';
+import { FieldBackdrop } from '../ui/FieldBackdrop';
 import { Logo } from '../ui/icons';
 
 type Step = (typeof SETUP_PATHS)[number];
@@ -28,6 +29,9 @@ const TITLES: Record<Step, [string, string]> = {
   payments: ['Payments from your insurer', 'Advances count toward your claim and lower what is still owed.'],
   review: ['Here is your claim so far', 'Check the numbers. Anything marked can be finished from your workspace.'],
 };
+
+// One sand pattern per step, so the backdrop shifts as the owner moves through setup.
+const BACKDROP = ['hero', 's3', 's4', 's5', 's6', 's7', 'hero'] as const;
 
 export function Setup({ step, returnTo }: { step: Step; returnTo: string | null }) {
   const { claim, update, setClaim, setSession, session } = useClaim();
@@ -65,6 +69,7 @@ export function Setup({ step, returnTo }: { step: Step; returnTo: string | null 
 
   return (
     <div className="setup">
+      <FieldBackdrop section={BACKDROP[n]} />
       <div className="top">
         <Logo />
         <TextLink tone="quiet" onClick={exit}>Exit setup</TextLink>

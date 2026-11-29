@@ -10,7 +10,8 @@
   position: fixed !important; top: 0; left: 0; right: 0; z-index: 15 !important; display: flex; justify-content: space-between; align-items: center;
   padding: 16px 40px; pointer-events: none;
 }
-.ld-nav .link { pointer-events: auto; }
+.ld-nav .link, .ld-nav .theme-tg { pointer-events: auto; }
+.ld-navr { display: flex; align-items: center; gap: 16px; }
 
 .ld-xl { font-weight: 300; font-size: 96px; line-height: 96px; letter-spacing: -1.92px; }
 .ld-l { font-weight: 300; font-size: 56px; line-height: 62px; letter-spacing: -1.4px; }
