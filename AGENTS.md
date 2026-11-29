@@ -1,108 +1,81 @@
 # AGENTS.md: handoff for coding agents
 
-Read this before changing anything. `README.md` covers running the app and the demo script; this file covers how the code fits together, the rules it follows, and what's left to do.
+Read this before changing anything. `README.md` covers running the app and the demo script. The product and design spec live in `handoff/`: `PRD.md` says what the product does, `DESIGN.md` says how it looks and where every link goes. **When they disagree with the code, `DESIGN.md` wins**, then the PNGs in `handoff/screens/`, then the prototype.
 
 ## What this is
 
-**Intuition** helps a small business build, track and get paid on an insurance claim after its premises are damaged, including the income lost while closed. Built for KickStart 2026. Prototype: no login, all data stays in the user's browser.
+**Intuition** helps a small business owner file, track and get paid on a business interruption claim. Prototype: passwordless sign-in is simulated, and all data stays in the browser. Currency is CAD, copy is Canadian English, and the demo (Ruben’s Store) is fictional.
 
-Currency is CAD and copy is Canadian English. Every business and number in the demo is fictional.
-
-## The user flow
+## The flow
 
 ```
-Landing (Setup.tsx)
-  ├─ "Start my claim"        → emptyClaim() with onboarding: 0
-  └─ "Open Maya's Cafe demo" → buildDemoClaim() with onboarding: 0
-        ↓
-Guided setup (Wizard.tsx), 7 steps, step index stored in claim.onboarding
-  0 Business · 1 Policy (AI reads policy doc) · 2 What happened
-  3 Receipts (Costs.tsx) · 4 Sales (LostIncome.tsx) · 5 Payments (Payments.tsx + Requests.tsx) · 6 Review
-        ↓  finish() sets onboarding: undefined
-Dashboard app (App.tsx sidebar)
-  Dashboard (Home.tsx) · Costs · Lost income · Payments · Claim package (Package.tsx) · Claim details
+#/create  #/sign-in  ->  #/check-email  --"Open email" (stands in for the magic link)-->
+#/setup/business, policy, what-happened, receipts, sales, payments, review   (claim.setupStep = 0..6)
+   --"Open my workspace" sets setupStep = null-->
+Workspace (248px sidebar):
+  #/dashboard  #/costs  #/lost-income  #/payments  #/package  #/details
+  #/requests (from Dashboard and Package)   #/sent  #/tracking (after sending)
 ```
 
-- `App.tsx` routes on state: no claim → `Setup`; `claim.onboarding !== undefined` → `Wizard`; otherwise the sidebar app.
-- Steps 0 and 2 are required (business name, loss date). Every other step can be skipped; the dashboard's action plan reports whatever is missing.
-- Claim details has "Walk through guided setup again", which sets `onboarding: 0`.
-- Claims saved before the wizard existed have no `onboarding` key, so they open straight on the dashboard. Keep it that way: never give `onboarding` a default in `emptyClaim()`.
+- `src/App.tsx` guards every route (`redirectFor`): signed out goes to Sign in or Create account; unfinished setup goes to its step; Sent and Tracking need `claim.sentOn`.
+- Opening the magic link with `ruben@rubensstore.com` loads the demo; any other email starts an empty claim.
+- Return mode: `#/setup/<step>?return=review` shows Cancel and Save; Cancel restores the claim as it was.
+- After sending, the Claim package nav row opens Tracking.
+- `#/reset` clears the claim and the session.
 
 ## Layout
 
 ```
-server/index.ts            Express API (port 8787). POST /api/read-document, kind = receipt | letter | policy
-src/App.tsx                Routing, sidebar, toast. Exports the Screen type
-src/types.ts               Claim and related types, label maps (CATEGORY_LABELS, PAYMENT_LABELS, LOSS_CAUSES)
-src/components/
-  Setup.tsx                Landing page
-  Wizard.tsx               Guided setup: stepper, policy upload, review step
-  Home.tsx                 Dashboard: KPIs, action plan, readiness, money, lost income, timeline, facts
-  ClaimForm.tsx            Claim fields in sections ('business' | 'policy' | 'loss'), used by Wizard and ClaimDetails
-  Requests.tsx             Insurer requests checklist (dashboard and wizard)
-  Costs.tsx                Receipt upload, AI reading, review and confirm, cost log
-  LostIncome.tsx           Sales CSV import, costs that stopped, worksheet, chart
-  Payments.tsx             Payments log, AI reading of insurer letters
-  Package.tsx              PDF download, follow-up email draft
-  ClaimDetails.tsx         Edit all fields, delete the claim
-  common.tsx               Update/ScreenProps types, file thumbnails, MoneyField
+handoff/                    The design handoff: PRD, DESIGN, tokens, demo data, screen PNGs, prototype
+src/data/rubens-store.json  Demo data (copy of handoff/demo-data.json). Every demo figure comes from here
+src/types.ts                The Claim record
 src/lib/
-  insights.ts              Action plan (computeInsights) and readiness score. Plain rules, no AI
-  claimTotals.ts           Totals, outstanding amount, proof-of-loss due date
-  lostIncome.ts            Lost-income worksheet, the core calculation
-  pdf.ts                   Claim package PDF (pdf-lib, built in the browser)
-  store.ts                 Claim state in localStorage (useClaim, emptyClaim)
-  files.ts                 Files in IndexedDB (idb-keyval), hashing, image compression
-  ai.ts                    Browser client for the AI server
-  csv.ts, money.ts, dates.ts
-  demoData.ts, demoLoader.ts  Maya's Cafe demo (sales are seeded, so they're the same every time)
-supabase/schema.sql        Database schema for the next step. Mirrors src/types.ts
-sample-data/               Receipts, sales CSV and insurer letter for trying the upload flows
+  totals.ts                 computeTotals: costs, lost income, total, paid, remaining, blockers. The only source of figures
+  demo.ts                   demoClaim() and emptyClaim()
+  sales.ts                  CSV history -> daily usual/actual series for the chart and lost income
+  store.tsx                 StoreProvider: claim + session in localStorage, toasts. useClaim()
+  router.ts                 Hash router, navigate(), SETUP_PATHS
+  format.ts                 money(), moneyParts(), day(), fullDate(), count(), shortInsurer()
+  ingest.ts                 Receipt and policy uploads, AI reading
+  pdf.ts, download.ts       Claim package PDF, worksheet and payments CSV
+  ai.ts, files.ts, csv.ts, dates.ts, money.ts
+src/ui/
+  controls.tsx              Button, TextLink, fields, Options, Checkbox, Pill, Money, PageHeader, Upload, FileRow
+  overlay.tsx               Sheet, Dialog on the glass backdrop (portalled to body), useOverlay
+  LostIncomeChart.tsx       The one chart, used on Dashboard and Lost income
+  KeyDates.tsx              Interactive timeline built from the claim
+  Workspace.tsx             Sidebar, business menu, useCountUp
+  icons.tsx                 Logo, ring artwork, 16px icons (paths from the prototype)
+src/screens/                One file per screen group
+server/index.ts             Express AI API (port 8787): POST /api/read-document, kind = receipt | letter | policy
 ```
 
 ## Rules to keep
 
-1. **Money is integer cents** everywhere (`amountCents`, `deductibleCents`...). Parse with `parseToCents` and format with `formatCents`. Never store floats or dollars.
-2. **Dates are `YYYY-MM-DD` strings, treated as UTC.** Use `src/lib/dates.ts` (`addDays`, `daysBetween`, `todayIso`). Don't do date math with `Date` objects.
-3. **AI only suggests; the user confirms.** AI-read receipts stay unconfirmed until the user clicks Confirm. Only confirmed costs count toward totals. AI results from letters and policies are labelled "please check".
-4. **The API key stays on the server.** The browser only calls `/api/*`, which Vite proxies to port 8787. Without a key, every AI call fails softly and the user types the details instead.
-5. **No coverage or legal advice.** Lost income is always called an estimate. Limit checks compare numbers the user entered and point to the adjuster or broker. The app never sends email; it only drafts it.
-6. **Server input is validated.** `cleanReceipt`, `cleanLetter` and `cleanPolicy` sanitise model output before it reaches the browser. Keep that pattern for any new document kind.
-7. **Adding a Claim field** means changing all of these together: `src/types.ts`, `emptyClaim()` in `store.ts`, `demoClaimBase()` in `demoData.ts`, `supabase/schema.sql`, plus `ClaimForm.tsx` and `pdf.ts` if the user should see it.
-8. **Adding an action-plan rule:** add it in `computeInsights` with a stable `id`, a severity (`urgent` / `warn` / `info`) and an optional `action: { label, screen }`. Add a test in `insights.test.ts`.
+1. **Design hard rules** (`handoff/DESIGN.md`): square corners, weights 300 and 400 only, no dot separators, no all caps, no eyebrows or breadcrumbs, paired buttons the same width, no dead links, popups on the glass backdrop. Run the spec's check before a PR:
+   `grep -rnE '·|•|uppercase|font-weight: ?(5|6|7|8|9)00|bold|border-radius: ?[1-9]' src/`
+2. **One source for numbers.** Screens read `totals` from `useClaim()`; never compute or type a total in a component. `src/lib/totals.test.ts` pins the spec's figures ($36,172.00 lost, $38,684.50 claimed...).
+3. **Money is integer cents; dates are `YYYY-MM-DD` strings** (use `dates.ts` and `format.ts`).
+4. **The deductible is a note, never subtracted.** Lost income is always an estimate.
+5. **AI only suggests.** Receipts stay "To review" until the owner clicks Confirm match. Nothing is sent without the owner ticking the confirmation.
+6. **The API key stays on the server.** Server output is cleaned (`cleanReceipt`, `cleanPolicy`, `cleanLetter`).
+7. **Fonts are licensed.** `public/fonts/` is gitignored; never commit TWK Lausanne files or serve them from a public CDN.
+8. **Adding a Claim field:** `types.ts`, both builders in `demo.ts`, the screen that edits it, `pdf.ts` if the adjuster should see it, and `supabase/schema.sql`.
 
 ## Commands
 
 ```bash
-npm install
-npm run dev      # app on :5173 and API on :8787
-npm test         # vitest: money math, insights rules, render check of every wizard step and the dashboard
+npm run dev      # app on :5173, API on :8787
+npm test         # 19 tests: totals, sales import, render check of every screen
 npm run build    # tsc -b then vite build
-npm run lint     # oxlint (2 known warnings in common.tsx, both older than the wizard)
+npm run lint     # oxlint (fast-refresh export warnings are expected)
 ```
 
-To turn on AI reading, copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`. The model comes from `ANTHROPIC_MODEL`, default `claude-sonnet-5-5`.
+## Not done yet
 
-## Current state
-
-Working and tested: the full workflow above, the demo, the PDF package, the email drafts, 22 passing unit and render tests, and a clean production build.
-
-Not checked yet:
-- AI policy reading has not been run with a real key and a real policy document. The prompt and the cleaning code are in `server/index.ts`.
-- No browser end-to-end tests. `screens.test.tsx` only checks that each screen renders without crashing.
-
-Known limits:
-- The proof-of-loss deadline warning stays up until the date passes, because nothing records that the proof of loss was submitted. A fix: add a `proofOfLossSubmittedAt` field and a button that sets it.
-- The uploaded policy file isn't stored; only the extracted fields are kept.
-- One claim per browser (localStorage key `intuition-claim-v1`).
-
-## Next steps (from the product plan)
-
-1. Supabase login and cloud storage. The schema and row-level security are ready in `supabase/schema.sql`, and `store.ts` and `files.ts` are the only modules to swap.
-2. Stripe checkout: C$249 per claim, C$99 founding price.
-3. A broker dashboard (`businesses.broker_id` is already in the schema).
-4. Deliberately out of scope: coverage advice, sending emails, and connecting to insurers or banks.
-
-## Design
-
-Styles are hand-written CSS in `src/styles.css`, with the brand colours as variables at the top. Use the existing classes (`card`, `stat`, `pill`, `btn`, `calc`, `note`, `checklist`) rather than adding a UI library. The font (Inter) and the colours are placeholders until the Figma design is applied.
+- Real passwordless auth and storage (PRD A1 to A4): swap `store.tsx` and `files.ts` for Supabase. **`supabase/schema.sql` still describes the old data model** and needs updating to `src/types.ts` first.
+- Sending really emails nothing: Send answer, Send claim and follow-ups only record the action.
+- How insurer requests arrive (PRD R4) is undecided; requests come from the demo data only.
+- Tracking stages can't be changed by the owner yet (PRD T1); reminders (N1) aren't sent.
+- Status colours (ok, warning, info) are pending brand owner sign-off.
+- No browser end-to-end tests.

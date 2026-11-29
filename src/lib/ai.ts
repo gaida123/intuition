@@ -1,8 +1,10 @@
 // Client for the local AI server (server/index.ts). If the server or API key is missing,
 // every call fails softly and the user types the fields by hand.
 
-import type { CostCategory, PaymentType } from '../types';
 import { blobToBase64 } from './files';
+
+export type CostCategory = 'repairs' | 'stock_equipment' | 'extra_expense';
+export type PaymentType = 'advance' | 'partial' | 'final' | 'held_back';
 
 export interface ReceiptReading {
   vendor: string | null;

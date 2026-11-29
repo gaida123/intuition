@@ -1,109 +1,114 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useClaim } from './lib/store';
-import { computeTotals } from './lib/claimTotals';
-import { aiAvailable } from './lib/ai';
-import Setup from './components/Setup';
-import Home from './components/Home';
-import Costs from './components/Costs';
-import LostIncome from './components/LostIncome';
-import Payments from './components/Payments';
-import Package from './components/Package';
-import ClaimDetails from './components/ClaimDetails';
-import Wizard from './components/Wizard';
+// Routing with guards. Signed out: Create account, Sign in, Check your email.
+// Signed in with setup unfinished: the setup step. Otherwise the workspace.
 
-export type Screen = 'home' | 'costs' | 'income' | 'payments' | 'package' | 'details';
+import { useEffect } from 'react';
+import { navigate, SETUP_PATHS, useRoute } from './lib/router';
+import { StoreProvider, useStore } from './lib/store';
+import { CheckEmail, CreateAccount, SignIn } from './screens/Auth';
+import { ClaimDetails } from './screens/ClaimDetails';
+import { Costs } from './screens/Costs';
+import { Dashboard } from './screens/Dashboard';
+import { LostIncome } from './screens/LostIncome';
+import { Package } from './screens/Package';
+import { Payments } from './screens/Payments';
+import { Requests } from './screens/Requests';
+import { Sent, Tracking } from './screens/Sent';
+import { Setup } from './screens/Setup';
+import { Toast } from './ui/Toast';
+import { Workspace, type NavKey } from './ui/Workspace';
+import type { Claim } from './types';
 
-const NAV: { id: Screen; label: string }[] = [
-  { id: 'home', label: 'Dashboard' },
-  { id: 'costs', label: 'Costs and receipts' },
-  { id: 'income', label: 'Lost income' },
-  { id: 'payments', label: 'Payments' },
-  { id: 'package', label: 'Claim package' },
-  { id: 'details', label: 'Claim details' },
-];
+const PUBLIC = ['create', 'sign-in', 'check-email'];
+const WORKSPACE: Record<string, NavKey> = {
+  dashboard: 'dashboard',
+  costs: 'costs',
+  'lost-income': 'lost-income',
+  payments: 'payments',
+  requests: 'dashboard',
+  details: 'details',
+  package: 'package',
+  sent: 'dashboard',
+  tracking: 'package',
+};
 
-export default function App() {
-  const { claim, setClaim, update } = useClaim();
-  const [screen, setScreen] = useState<Screen>('home');
-  const [ai, setAi] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+/** Where a route should send the owner instead, or null to render it. */
+function redirectFor(path: string, query: URLSearchParams, signedIn: boolean, claim: Claim | null): string | null {
+  if (path === 'reset') return 'create';
+  if (PUBLIC.includes(path)) return null;
+  if (!signedIn || !claim) return claim ? 'sign-in' : 'create';
+  const setupHome = claim.setupStep === null ? null : `setup/${SETUP_PATHS[claim.setupStep]}`;
+  if (path.startsWith('setup/')) {
+    const step = path.slice(6);
+    if (!(SETUP_PATHS as readonly string[]).includes(step)) return setupHome ?? 'dashboard';
+    if (claim.setupStep === null && !query.get('return')) return 'dashboard';
+    return null;
+  }
+  if (path in WORKSPACE) {
+    if (setupHome) return setupHome;
+    if ((path === 'sent' || path === 'tracking') && !claim.sentOn) return 'package';
+    return null;
+  }
+  return setupHome ?? 'dashboard';
+}
+
+function Routes() {
+  const { path, query } = useRoute();
+  const { session, claim, setClaim, setSession } = useStore();
+  const target = redirectFor(path, query, session.signedIn, claim);
 
   useEffect(() => {
-    aiAvailable().then(setAi);
-  }, []);
+    if (path === 'reset') {
+      setClaim(null);
+      setSession({ signedIn: false, name: '', email: '' });
+    }
+    if (target) navigate(target, { replace: true });
+  }, [path, target, setClaim, setSession]);
 
   useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(null), 3200);
-    return () => clearTimeout(t);
-  }, [toast]);
+    const titles: Record<string, string> = {
+      create: 'Create account', 'sign-in': 'Sign in', 'check-email': 'Check your email', dashboard: 'Dashboard', costs: 'Costs and receipts',
+      'lost-income': 'Lost income', payments: 'Payments', requests: 'Insurer requests', details: 'Claim details', package: 'Claim package',
+      sent: 'Claim sent', tracking: 'Where your claim is',
+    };
+    const t = path.startsWith('setup/') ? 'Setup' : titles[path];
+    document.title = t ? `${t}, Intuition` : 'Intuition';
+  }, [path]);
 
-  const totals = useMemo(() => (claim ? computeTotals(claim) : null), [claim]);
+  if (target) return null;
 
-  if (!claim || !totals) {
-    return <Setup onCreate={(c) => { setClaim(c); setScreen('home'); }} />;
+  if (path === 'create') return <CreateAccount />;
+  if (path === 'sign-in') return <SignIn />;
+  if (path === 'check-email') return <CheckEmail />;
+  if (path.startsWith('setup/')) {
+    return <Setup step={path.slice(6) as (typeof SETUP_PATHS)[number]} returnTo={query.get('return')} />;
   }
 
-  const notify = (msg: string) => setToast(msg);
-  const toastEl = toast && <div className="toast" role="status">{toast}</div>;
-
-  if (claim.onboarding !== undefined) {
-    return (
-      <>
-        <Wizard
-          claim={claim}
-          totals={totals}
-          update={update}
-          ai={ai}
-          notify={notify}
-          finish={() => { update({ onboarding: undefined }); setScreen('home'); window.scrollTo({ top: 0 }); }}
-        />
-        {toastEl}
-      </>
-    );
-  }
-
+  const screen = (() => {
+    switch (path) {
+      case 'dashboard': return <Dashboard />;
+      case 'costs': return <Costs key={query.get('from') ?? ''} fromPackage={query.get('from') === 'package'} />;
+      case 'lost-income': return <LostIncome />;
+      case 'payments': return <Payments />;
+      case 'requests': return <Requests />;
+      case 'details': return <ClaimDetails />;
+      case 'package': return <Package />;
+      case 'sent': return <Sent />;
+      case 'tracking': return <Tracking />;
+      default: return null;
+    }
+  })();
   return (
-    <div className="app">
-      <aside className="sidebar">
-        <div className="logo">
-          <span className="logo-mark">i</span> Intuition
-        </div>
-        <div className="biz">
-          <strong>{claim.businessName || 'Your business'}</strong>
-          {claim.claimNumber ? `Claim ${claim.claimNumber}` : 'No claim number yet'}
-        </div>
-        {NAV.map((n) => (
-          <button key={n.id} className={`nav-btn ${screen === n.id ? 'active' : ''}`} onClick={() => setScreen(n.id)}>
-            {n.label}
-            {n.id === 'costs' && totals.unconfirmedCount > 0 && <span className="nav-badge">{totals.unconfirmedCount}</span>}
-          </button>
-        ))}
-        <div className="sidebar-foot">
-          <span>
-            AI reading: <span className={`pill ${ai ? 'good' : 'quiet'}`}>{ai ? 'on' : 'off'}</span>
-          </span>
-          {claim.isDemo && <span className="pill brand">Demo data</span>}
-          <span>Prototype · data stays in this browser</span>
-        </div>
-      </aside>
+    <Workspace active={WORKSPACE[path]} routeKey={path}>
+      {screen}
+    </Workspace>
+  );
+}
 
-      <main className="main">
-        {screen === 'home' && <Home claim={claim} totals={totals} go={setScreen} update={update} />}
-        {screen === 'costs' && <Costs claim={claim} totals={totals} update={update} ai={ai} notify={notify} />}
-        {screen === 'income' && <LostIncome claim={claim} totals={totals} update={update} notify={notify} />}
-        {screen === 'payments' && <Payments claim={claim} totals={totals} update={update} ai={ai} notify={notify} />}
-        {screen === 'package' && <Package claim={claim} totals={totals} update={update} notify={notify} />}
-        {screen === 'details' && (
-          <ClaimDetails
-            claim={claim}
-            update={update}
-            notify={notify}
-            onReset={() => { setClaim(null); setScreen('home'); }}
-          />
-        )}
-      </main>
-      {toastEl}
-    </div>
+export default function App({ initialClaim }: { initialClaim?: Claim | null }) {
+  return (
+    <StoreProvider initialClaim={initialClaim}>
+      <Routes />
+      <Toast />
+    </StoreProvider>
   );
 }
