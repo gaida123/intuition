@@ -7,6 +7,7 @@ import { SETUP_PATHS } from '../lib/router';
 import { StoreProvider } from '../lib/store';
 import type { Claim } from '../types';
 import { CheckEmail, CreateAccount, SignIn } from './Auth';
+import { Landing } from './Landing';
 import { ClaimDetails } from './ClaimDetails';
 import { Costs } from './Costs';
 import { Dashboard } from './Dashboard';
@@ -27,6 +28,7 @@ describe('screens', () => {
     expect(html(<CreateAccount />, null)).toContain('Save your claim');
     expect(html(<SignIn />, null)).toContain('No password needed');
     expect(html(<CheckEmail />, null)).toContain('ruben@rubensstore.com');
+    expect(html(<Landing />, null)).toContain('Get paid for the days you were closed');
   });
 
   it.each(SETUP_PATHS)('renders setup step %s', (step) => {

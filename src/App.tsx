@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { navigate, SETUP_PATHS, useRoute } from './lib/router';
 import { StoreProvider, useStore } from './lib/store';
 import { CheckEmail, CreateAccount, SignIn } from './screens/Auth';
+import { Landing } from './screens/Landing';
 import { ClaimDetails } from './screens/ClaimDetails';
 import { Costs } from './screens/Costs';
 import { Dashboard } from './screens/Dashboard';
@@ -18,7 +19,7 @@ import { Toast } from './ui/Toast';
 import { Workspace, type NavKey } from './ui/Workspace';
 import type { Claim } from './types';
 
-const PUBLIC = ['create', 'sign-in', 'check-email'];
+const PUBLIC = ['landing', 'create', 'sign-in', 'check-email'];
 const WORKSPACE: Record<string, NavKey> = {
   dashboard: 'dashboard',
   costs: 'costs',
@@ -35,7 +36,7 @@ const WORKSPACE: Record<string, NavKey> = {
 function redirectFor(path: string, query: URLSearchParams, signedIn: boolean, claim: Claim | null): string | null {
   if (path === 'reset') return 'create';
   if (PUBLIC.includes(path)) return null;
-  if (!signedIn || !claim) return claim ? 'sign-in' : 'create';
+  if (!signedIn || !claim) return path === '' ? 'landing' : claim ? 'sign-in' : 'create';
   const setupHome = claim.setupStep === null ? null : `setup/${SETUP_PATHS[claim.setupStep]}`;
   if (path.startsWith('setup/')) {
     const step = path.slice(6);
@@ -76,6 +77,7 @@ function Routes() {
 
   if (target) return null;
 
+  if (path === 'landing') return <Landing />;
   if (path === 'create') return <CreateAccount />;
   if (path === 'sign-in') return <SignIn />;
   if (path === 'check-email') return <CheckEmail />;

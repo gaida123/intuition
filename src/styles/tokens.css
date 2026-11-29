@@ -3,8 +3,8 @@
    Fonts: TWK Lausanne is licensed. Load it from your own private asset path.
    Never commit the .otf files to a public repo or serve them from a public CDN. */
 
-@font-face { font-family: "TWK Lausanne"; font-weight: 300; font-style: normal; font-display: swap; src: url("/fonts/TWKLausanne-300.woff2") format("woff2"); }
-@font-face { font-family: "TWK Lausanne"; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/TWKLausanne-400.woff2") format("woff2"); }
+@font-face { font-family: "TWK Lausanne"; font-weight: 300; font-style: normal; font-display: swap; src: url("/fonts/TWKLausanne-300.woff2") format("woff2"), url("/fonts/TWKLausanne-300.otf") format("opentype"); }
+@font-face { font-family: "TWK Lausanne"; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/TWKLausanne-400.woff2") format("woff2"), url("/fonts/TWKLausanne-400.otf") format("opentype"); }
 
 :root {
   color-scheme: light;
@@ -90,6 +90,41 @@
   --dur-count: 600ms;
   --dur-chart-line: 900ms;
   --dur-chart-fill: 400ms;
+}
+
+/* Dark theme: colours from the Figma "Dark mode / Main flow" frames.
+   index.html sets data-theme before first paint (saved choice, else the OS setting). */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --surface-canvas: #080808;
+  --surface-panel: #20201e;
+  --surface-selected: #142f3b;
+  --surface-hover: #2a2a27;      /* not in Figma: one step above panel */
+  --surface-row-hover: #262624;  /* not in Figma: half step above panel */
+
+  --text-primary: #f2f2ee;
+  --text-secondary: #a7acaf;
+  --text-inverse: #20201e;
+  --text-error: #f0a596;         /* not in Figma: light red, AA on panel and canvas */
+
+  --stroke-subtle: #3d4142;
+  --stroke-control: #a7acaf;
+  --focus-ring: #7fb6cc;         /* not in Figma: light tint of the light-mode ring */
+
+  --action-primary: #f2f2ee;
+  --action-primary-hover: #d8d8d2; /* not in Figma */
+  --action-on-primary: #080808;
+
+  --chart-highlight: #d8e8ec;
+  --chart-context: #a7acaf;      /* not in Figma: silver */
+  --chart-grid: rgba(167, 172, 175, 0.24);
+
+  --status-ok-bg: #28533d;      --status-ok-fg: #e1ece3;
+  --status-warning-bg: #654711; --status-warning-fg: #f6e8ca;
+  --status-info-bg: #142f3b;    --status-info-fg: #d8e8ec;
+
+  --glass-fill: rgba(8, 8, 8, 0.5);
 }
 
 *, *::before, *::after { box-sizing: border-box; border-radius: 0; }

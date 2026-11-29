@@ -16,6 +16,22 @@ const NAV: { key: NavKey; label: string; icon: IconName }[] = [
   { key: 'details', label: 'Claim details', icon: 'shield' },
 ];
 
+function ThemeToggle() {
+  // index.html sets data-theme before first paint
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark');
+  const toggle = () => {
+    const next = dark ? 'light' : 'dark';
+    localStorage.setItem('intuition-theme', next);
+    document.documentElement.dataset.theme = next;
+    setDark(!dark);
+  };
+  return (
+    <button type="button" className="theme-tg" aria-label="Dark mode" aria-pressed={dark} onClick={toggle}>
+      <Icon name={dark ? 'sun' : 'moon'} />
+    </button>
+  );
+}
+
 function BusinessMenu({ name, onSignOut }: { name: string; onSignOut: () => void }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
@@ -89,7 +105,10 @@ export function Workspace({ active, routeKey, children }: { active: NavKey; rout
             );
           })}
         </nav>
-        <Logo />
+        <div className="sb-foot">
+          <Logo />
+          <ThemeToggle />
+        </div>
       </aside>
       <main className={`main ${animate ? 'enter-rise' : ''}`} key={routeKey}>
         {children}

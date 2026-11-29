@@ -79,14 +79,14 @@ export function LostIncomeChart({ daily, closedFrom, closedTo }: { daily: SalesD
         <svg role="img" aria-label={label} viewBox={`0 0 ${w} ${H}`} preserveAspectRatio="none">
           <defs>
             <linearGradient id="missed-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#214352" stopOpacity=".32" />
-              <stop offset="1" stopColor="#214352" stopOpacity=".04" />
+              <stop offset="0" style={{ stopColor: 'var(--chart-highlight)' }} stopOpacity=".32" />
+              <stop offset="1" style={{ stopColor: 'var(--chart-highlight)' }} stopOpacity=".04" />
             </linearGradient>
           </defs>
-          <g fontSize="12" fill="#56564f" fontFamily="inherit">
+          <g fontSize="12" style={{ fill: 'var(--text-secondary)' }} fontFamily="inherit">
             {grid.map((v) => (
               <g key={v}>
-                <line x1={L} x2={w} y1={y(v)} y2={y(v)} stroke="#a7acaf" strokeOpacity=".48" strokeWidth=".5" />
+                <line x1={L} x2={w} y1={y(v)} y2={y(v)} style={{ stroke: 'var(--chart-grid)' }} strokeWidth=".5" />
                 {v % labelEvery === 0 && (
                   <text x={40} y={y(v) + 4} textAnchor="end">
                     {v ? moneyWhole(v) : '$0'}
@@ -98,22 +98,22 @@ export function LostIncomeChart({ daily, closedFrom, closedTo }: { daily: SalesD
             <text x={w} y={244} textAnchor="end">{day(last)}</text>
             {ticks.map((i) => (
               <g key={i}>
-                <line x1={x(i)} x2={x(i)} y1={212} y2={220} stroke="#20201e" />
-                <text x={x(i)} y={244} textAnchor="middle" fill="#20201e">{day(daily[i].date)}</text>
+                <line x1={x(i)} x2={x(i)} y1={212} y2={220} style={{ stroke: 'var(--text-primary)' }} />
+                <text x={x(i)} y={244} textAnchor="middle" style={{ fill: 'var(--text-primary)' }}>{day(daily[i].date)}</text>
               </g>
             ))}
           </g>
           {usualIdx.length > 1 && (
             <g className={`c-fill ${animate ? 'draw' : ''}`}>
               <polygon points={`${topEdge.join(' ')} ${bottomEdge.join(' ')}`} fill="url(#missed-fill)" />
-              <polyline points={topEdge.join(' ')} fill="none" stroke="#214352" strokeWidth="1.3" strokeDasharray="4 4" />
+              <polyline points={topEdge.join(' ')} fill="none" style={{ stroke: 'var(--chart-highlight)' }} strokeWidth="1.3" strokeDasharray="4 4" />
             </g>
           )}
-          <polyline className={`c-line ${animate ? 'draw' : ''}`} pathLength={1} points={pts} fill="none" stroke="#20201e" strokeWidth="1.3" strokeLinejoin="round" />
+          <polyline className={`c-line ${animate ? 'draw' : ''}`} pathLength={1} points={pts} fill="none" style={{ stroke: 'var(--text-primary)' }} strokeWidth="1.3" strokeLinejoin="round" />
           {hd && hover !== null && (
             <g pointerEvents="none">
-              <line x1={x(hover)} x2={x(hover)} y1={TOP - 8} y2={BOT} stroke="#82827a" strokeWidth=".5" />
-              <rect x={x(hover) - 3.5} y={y(hd.actualCents) - 3.5} width="7" height="7" fill="#20201e" />
+              <line x1={x(hover)} x2={x(hover)} y1={TOP - 8} y2={BOT} style={{ stroke: 'var(--stroke-control)' }} strokeWidth=".5" />
+              <rect x={x(hover) - 3.5} y={y(hd.actualCents) - 3.5} width="7" height="7" style={{ fill: 'var(--text-primary)' }} />
             </g>
           )}
           <rect
@@ -143,7 +143,9 @@ export function LostIncomeChart({ daily, closedFrom, closedTo }: { daily: SalesD
           )}
         </div>
       )}
-      <table className="sr-only">
+      {/* A table ignores the 1px height, so the clipping box wraps it */}
+      <div className="sr-only">
+      <table>
         <caption>Daily sales</caption>
         <thead>
           <tr><th>Date</th><th>Usual</th><th>Actual</th></tr>
@@ -158,6 +160,7 @@ export function LostIncomeChart({ daily, closedFrom, closedTo }: { daily: SalesD
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
