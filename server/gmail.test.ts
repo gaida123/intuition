@@ -21,17 +21,30 @@ describe('Gmail founding-owner confirmation', () => {
     const mime = Buffer.from(raw, 'base64url').toString();
     expect(mime).toContain('From: intuition@example.invalid\r\nTo: gaida@example.invalid\r\n');
     expect(mime).toContain("Subject: You're on the Intuition founding owners list");
+    expect(mime).toContain('Content-Type: multipart/related;');
     expect(mime).toContain('Content-Type: multipart/alternative;');
 
-    const parts = [...mime.matchAll(/Content-Transfer-Encoding: base64\r\n\r\n([A-Za-z0-9+/=\r\n]+)\r\n/g)];
-    expect(parts).toHaveLength(2);
-    const plain = Buffer.from(parts[0][1].replace(/\r\n/g, ''), 'base64').toString();
-    const html = Buffer.from(parts[1][1].replace(/\r\n/g, ''), 'base64').toString();
+    const alternativeBoundary = mime.match(/Content-Type: multipart\/alternative; boundary="([^"]+)"/)?.[1];
+    expect(alternativeBoundary).toBeTruthy();
+    const decodePart = (type: 'text/plain' | 'text/html') => {
+      const start = mime.indexOf(`Content-Type: ${type};`);
+      const bodyStart = mime.indexOf('\r\n\r\n', start) + 4;
+      const bodyEnd = mime.indexOf(`\r\n--${alternativeBoundary}`, bodyStart);
+      return Buffer.from(mime.slice(bodyStart, bodyEnd).replace(/\r\n/g, ''), 'base64').toString();
+    };
+    const plain = decodePart('text/plain');
+    const html = decodePart('text/html');
     expect(plain).toContain('Hi <Gaida & Co>,');
     expect(html).toContain('Hi &lt;Gaida &amp; Co&gt;,');
     expect(html).not.toContain('Hi <Gaida');
     expect(plain).toContain('Thanks for joining the Intuition founding owners list.');
     expect(html).toContain('Dealing with a claim right now? Just reply to this email.');
+    expect(html).toContain('src="cid:intuition-mark@intuition.invalid"');
+    expect(html).toContain('src="cid:intuition-rings@intuition.invalid"');
+    expect(mime).toContain('Content-ID: <intuition-mark@intuition.invalid>');
+    expect(mime).toContain('Content-ID: <intuition-rings@intuition.invalid>');
+    expect(html).toContain('max-width:560px');
+    expect(html).toContain('background:#d8e8ec');
     expect(html).not.toContain('font-weight:700');
     expect(html).not.toContain('<strong');
   });
@@ -39,9 +52,11 @@ describe('Gmail founding-owner confirmation', () => {
   it('limits the personalized name to 40 characters', () => {
     const raw = waitlistMessageRaw('intuition@example.invalid', 'gaida@example.invalid', 'A'.repeat(41), 'waitlist-test@intuition.invalid');
     const mime = Buffer.from(raw, 'base64url').toString();
-    const plainPart = mime.match(/Content-Transfer-Encoding: base64\r\n\r\n([A-Za-z0-9+/=\r\n]+)\r\n/)?.[1];
-    expect(plainPart).toBeTruthy();
-    const plain = Buffer.from(plainPart!.replace(/\r\n/g, ''), 'base64').toString();
+    const boundary = mime.match(/Content-Type: multipart\/alternative; boundary="([^"]+)"/)?.[1];
+    const start = mime.indexOf('Content-Type: text/plain;');
+    const bodyStart = mime.indexOf('\r\n\r\n', start) + 4;
+    const bodyEnd = mime.indexOf(`\r\n--${boundary}`, bodyStart);
+    const plain = Buffer.from(mime.slice(bodyStart, bodyEnd).replace(/\r\n/g, ''), 'base64').toString();
     expect(plain).toContain(`Hi ${'A'.repeat(40)},`);
     expect(plain).not.toContain('A'.repeat(41));
   });

@@ -1,5 +1,6 @@
 import { ReplitConnectors } from '@replit/connectors-sdk';
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 const connectors = new ReplitConnectors();
 type Mailbox = { address: string; connectionId: string };
@@ -66,6 +67,10 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({
 })[char]!);
 
 const encodePart = (value: string) => Buffer.from(value, 'utf8').toString('base64').match(/.{1,76}/g)!.join('\r\n');
+const encodeBuffer = (value: Buffer) => value.toString('base64').match(/.{1,76}/g)!.join('\r\n');
+
+const intuitionMark = readFileSync(new URL('./intuition-mark.png', import.meta.url));
+const intuitionRings = readFileSync(new URL('./intuition-rings.png', import.meta.url));
 
 export function waitlistMessageRaw(from: string, to: string, firstName: string, messageKey = `${randomUUID()}@waitlist.intuition.invalid`): string {
   const name = Array.from(firstName).slice(0, 40).join('');
@@ -86,31 +91,54 @@ export function waitlistMessageRaw(from: string, to: string, firstName: string, 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#f2f2ee;">
   <tr><td align="center" style="padding:32px 16px;">
     <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background:#ffffff;">
-      <tr><td style="padding:32px 36px 18px;font-family:'TWK Lausanne',Helvetica,Arial,sans-serif;font-size:16px;font-weight:400;line-height:24px;color:#214352;">Intuition</td></tr>
-      <tr><td style="padding:0 36px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="1" style="height:1px;background:#214352;font-size:1px;line-height:1px;">&nbsp;</td></tr></table></td></tr>
-      <tr><td style="padding:28px 36px 32px;font-family:'TWK Lausanne',Helvetica,Arial,sans-serif;font-size:16px;font-weight:300;line-height:1.6;color:#20201e;">
-        <p style="margin:0 0 18px;font-weight:300;">Hi ${escapeHtml(name)},</p>
-        <p style="margin:0 0 18px;font-weight:300;">Thanks for joining the Intuition founding owners list.</p>
-        <p style="margin:0 0 18px;font-weight:300;">Intuition helps small businesses get paid faster after their premises are damaged: it organises receipts, works out lost income and builds the claim package.</p>
+      <tr><td style="padding:20px 32px 12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td valign="middle" style="font-family:'TWK Lausanne',Helvetica,Arial,sans-serif;font-size:17px;font-weight:400;line-height:24px;color:#214352;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+                <td valign="middle" style="padding-right:9px;"><img src="cid:intuition-mark@intuition.invalid" width="18" height="20" alt="" style="display:block;width:18px;height:20px;border:0;"></td>
+                <td valign="middle" style="font-family:'TWK Lausanne',Helvetica,Arial,sans-serif;font-size:17px;font-weight:400;line-height:24px;color:#214352;">Intuition</td>
+              </tr></table>
+            </td>
+            <td width="112" align="right" valign="middle" style="width:112px;"><img src="cid:intuition-rings@intuition.invalid" width="96" height="96" alt="" style="display:block;width:96px;height:96px;border:0;"></td>
+          </tr>
+        </table>
+      </td></tr>
+      <tr><td style="padding:0 32px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="1" style="height:1px;background:#214352;font-size:1px;line-height:1px;">&nbsp;</td></tr></table></td></tr>
+      <tr><td style="padding:28px 36px 36px;font-family:'TWK Lausanne',Helvetica,Arial,sans-serif;font-size:16px;font-weight:300;line-height:1.6;color:#20201e;">
+        <p style="margin:0 0 20px;font-family:'TWK Lausanne',Helvetica,Arial,sans-serif;font-size:22px;font-weight:300;line-height:30px;color:#20201e;">Hi ${escapeHtml(name)},</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#d8e8ec;border-left:2px solid #214352;">
+          <tr><td style="padding:14px 16px;font-family:'TWK Lausanne',Helvetica,Arial,sans-serif;font-size:16px;font-weight:400;line-height:24px;color:#20201e;">Thanks for joining the Intuition founding owners list.</td></tr>
+        </table>
+        <p style="margin:22px 0 18px;font-weight:300;">Intuition helps small businesses get paid faster after their premises are damaged: it organises receipts, works out lost income and builds the claim package.</p>
         <p style="margin:0 0 18px;font-weight:300;">We're in early testing with small food businesses in Canada. We'll email you when you can try it on a real claim.</p>
-        <p style="margin:0 0 18px;font-weight:300;">Dealing with a claim right now? Just reply to this email. We'd love to hear what it's been like.</p>
+        <p style="margin:0 0 24px;font-weight:300;">Dealing with a claim right now? Just reply to this email. We'd love to hear what it's been like.</p>
         <p style="margin:0;font-weight:400;">Gaida, Intuition</p>
       </td></tr>
     </table>
   </td></tr>
 </table>
 </body></html>`;
-  const boundary = `intuition-waitlist-${randomUUID()}`;
+  const relatedBoundary = `intuition-related-${randomUUID()}`;
+  const alternativeBoundary = `intuition-alternative-${randomUUID()}`;
   const lines = [
     `From: ${from}`, `To: ${to}`,
     "Subject: You're on the Intuition founding owners list",
     `Date: ${new Date().toUTCString()}`, `Message-ID: <${messageKey}>`,
-    'MIME-Version: 1.0', `Content-Type: multipart/alternative; boundary="${boundary}"`, '',
-    `--${boundary}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '',
+    'MIME-Version: 1.0', `Content-Type: multipart/related; boundary="${relatedBoundary}"; type="multipart/alternative"`, '',
+    `--${relatedBoundary}`, `Content-Type: multipart/alternative; boundary="${alternativeBoundary}"`, '',
+    `--${alternativeBoundary}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '',
     encodePart(text), '',
-    `--${boundary}`, 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '',
+    `--${alternativeBoundary}`, 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '',
     encodePart(html), '',
-    `--${boundary}--`, '',
+    `--${alternativeBoundary}--`, '',
+    `--${relatedBoundary}`, 'Content-Type: image/png; name="intuition-mark.png"', 'Content-Transfer-Encoding: base64',
+    'Content-ID: <intuition-mark@intuition.invalid>', 'Content-Disposition: inline; filename="intuition-mark.png"', '',
+    encodeBuffer(intuitionMark), '',
+    `--${relatedBoundary}`, 'Content-Type: image/png; name="intuition-rings.png"', 'Content-Transfer-Encoding: base64',
+    'Content-ID: <intuition-rings@intuition.invalid>', 'Content-Disposition: inline; filename="intuition-rings.png"', '',
+    encodeBuffer(intuitionRings), '',
+    `--${relatedBoundary}--`, '',
   ];
   return Buffer.from(lines.join('\r\n')).toString('base64url');
 }
