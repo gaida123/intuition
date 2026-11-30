@@ -97,10 +97,13 @@ export function persistenceRoutes() {
         || !validEmail(email) || typeof had_claim !== 'boolean') {
       res.status(400).json({ error: 'invalid_waitlist', message: 'Enter your name, business, city, a valid email and whether you had a claim.' }); return;
     }
-    await pool.query(
-      'INSERT INTO waitlist (name, business, city, email, had_claim) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (email) DO NOTHING',
+    const result = await pool.query(
+      'INSERT INTO waitlist (name, business, city, email, had_claim) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (email) DO NOTHING RETURNING id',
       [name.trim(), business.trim(), city.trim(), email, had_claim],
     );
+    if (!result.rows.length) {
+      res.status(409).json({ error: 'already_joined', message: "You're already on the founding owners list. We'll let you know when you can try Intuition on a real claim." }); return;
+    }
     res.status(201).json({ ok: true });
   });
 

@@ -9,6 +9,8 @@ import { StoreProvider } from '../lib/store';
 import type { Claim } from '../types';
 import { CheckEmail, CreateAccount, SignIn } from './Auth';
 import { Landing } from './Landing';
+import { Join } from './Join';
+import { Workspace } from '../ui/Workspace';
 import { ClaimDetails } from './ClaimDetails';
 import { Costs } from './Costs';
 import { Dashboard } from './Dashboard';
@@ -34,6 +36,20 @@ describe('screens', () => {
 
   it.each(SETUP_PATHS)('renders setup step %s', (step) => {
     expect(html(<Setup step={step} returnTo={null} />)).toContain(`Step ${SETUP_PATHS.indexOf(step) + 1} of 7`);
+  });
+  it('renders the public founding-owner waitlist with empty fields and its exact intro', () => {
+    const out = html(<Join />, null);
+    const text = out.replace(/<!--.*?-->/g, '').replace(/&#x27;|&#39;|&apos;/g, "'");
+    expect(text).toContain("Intuition is in early testing with small food businesses in Canada. Join the founding owners list and we'll let you know when you can try it on a real claim.");
+    for (const label of ['Your name', 'Business name', 'City', 'Email', 'Have you made an insurance claim for your business before?', 'Yes', 'No', 'Join the list']) {
+      expect(out).toContain(label);
+    }
+    expect(out).not.toContain('on the list</h1>');
+    expect(out).not.toContain('ruben@rubensstore.com');
+  });
+  it('links the landing call to action and workspace footer to the waitlist', () => {
+    expect(html(<Landing />, null)).toContain('href="#/join">Join the founding owners list</a>');
+    expect(html(<Workspace active="dashboard" routeKey="dashboard">Demo</Workspace>)).toContain('href="#/join">Join the founding owners list</a>');
   });
 
   it.each(['policy', 'receipts', 'sales'] as const)('labels the %s upload step as a demo', (step) => {

@@ -6,6 +6,7 @@ import { navigate, SETUP_PATHS, useRoute } from './lib/router';
 import { StoreProvider, useStore } from './lib/store';
 import { CheckEmail, CreateAccount, SignIn } from './screens/Auth';
 import { Landing } from './screens/Landing';
+import { Join } from './screens/Join';
 import { ClaimDetails } from './screens/ClaimDetails';
 import { Costs } from './screens/Costs';
 import { Dashboard } from './screens/Dashboard';
@@ -19,7 +20,7 @@ import { Toast } from './ui/Toast';
 import { Workspace, type NavKey } from './ui/Workspace';
 import type { Claim } from './types';
 
-const PUBLIC = ['landing', 'create', 'sign-in', 'check-email'];
+const PUBLIC = ['', 'landing', 'join', 'create', 'sign-in', 'check-email'];
 const WORKSPACE: Record<string, NavKey> = {
   dashboard: 'dashboard',
   costs: 'costs',
@@ -67,7 +68,7 @@ function Routes() {
 
   useEffect(() => {
     const titles: Record<string, string> = {
-      create: 'Create account', 'sign-in': 'Sign in', 'check-email': 'Check your email', dashboard: 'Dashboard', costs: 'Costs and receipts',
+      join: 'Join the founding owners list', create: 'Create account', 'sign-in': 'Sign in', 'check-email': 'Check your email', dashboard: 'Dashboard', costs: 'Costs and receipts',
       'lost-income': 'Lost income', payments: 'Payments', requests: 'Insurer requests', details: 'Claim details', package: 'Claim package',
       sent: 'Claim sent', tracking: 'Where your claim is',
     };
@@ -77,7 +78,8 @@ function Routes() {
 
   if (target) return null;
 
-  if (path === 'landing') return <Landing />;
+  if (path === '' || path === 'landing') return <Landing />;
+  if (path === 'join') return <Join />;
   if (path === 'create') return <CreateAccount />;
   if (path === 'sign-in') return <SignIn />;
   if (path === 'check-email') return <CheckEmail />;

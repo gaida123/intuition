@@ -105,9 +105,12 @@ export function Workspace({ active, routeKey, children }: { active: NavKey; rout
             );
           })}
         </nav>
-        <div className="sb-foot">
-          <Logo />
-          <ThemeToggle />
+        <div className="sb-foot" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+          <a className="link t-cap" href="#/join">Join the founding owners list</a>
+          <div className="row" style={{ justifyContent: 'space-between' }}>
+            <Logo />
+            <ThemeToggle />
+          </div>
         </div>
       </aside>
       <main className={`main ${animate ? 'enter-rise' : ''}`} key={routeKey}>

@@ -47,6 +47,7 @@ function Actions({ center }: { center?: boolean }) {
   return (
     <div className={`ld-acts${center ? ' c' : ''}`}>
       <Button primary onClick={() => navigate('create')}>Create account</Button>
+      <a className="link" href="#/join">Join the founding owners list</a>
       <TextLink onClick={() => navigate('sign-in')}>Sign in</TextLink>
     </div>
   );
