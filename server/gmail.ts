@@ -61,6 +61,74 @@ export async function sendMessage(box: Mailbox, messageKey: string, pdf: Buffer)
   return body.id;
 }
 
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[char]!);
+
+const encodePart = (value: string) => Buffer.from(value, 'utf8').toString('base64').match(/.{1,76}/g)!.join('\r\n');
+
+export function waitlistMessageRaw(from: string, to: string, firstName: string, messageKey = `${randomUUID()}@waitlist.intuition.invalid`): string {
+  const name = Array.from(firstName).slice(0, 40).join('');
+  const text = [
+    `Hi ${name},`,
+    '',
+    'Thanks for joining the Intuition founding owners list.',
+    '',
+    'Intuition helps small businesses get paid faster after their premises are damaged: it organises receipts, works out lost income and builds the claim package.',
+    '',
+    "We're in early testing with small food businesses in Canada. We'll email you when you can try it on a real claim.",
+    '',
+    "Dealing with a claim right now? Just reply to this email. We'd love to hear what it's been like.",
+    '',
+    'Gaida, Intuition',
+  ].join('\n');
+  const html = `<!doctype html><html><body style="margin:0;padding:0;background:#f2f2ee;color:#20201e;font-family:'TWK Lausanne',Helvetica,Arial,sans-serif;font-size:16px;font-weight:300;line-height:1.6;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#f2f2ee;">
+  <tr><td align="center" style="padding:32px 16px;">
+    <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background:#ffffff;">
+      <tr><td style="padding:32px 36px 18px;font-family:'TWK Lausanne',Helvetica,Arial,sans-serif;font-size:16px;font-weight:400;line-height:24px;color:#214352;">Intuition</td></tr>
+      <tr><td style="padding:0 36px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="1" style="height:1px;background:#214352;font-size:1px;line-height:1px;">&nbsp;</td></tr></table></td></tr>
+      <tr><td style="padding:28px 36px 32px;font-family:'TWK Lausanne',Helvetica,Arial,sans-serif;font-size:16px;font-weight:300;line-height:1.6;color:#20201e;">
+        <p style="margin:0 0 18px;font-weight:300;">Hi ${escapeHtml(name)},</p>
+        <p style="margin:0 0 18px;font-weight:300;">Thanks for joining the Intuition founding owners list.</p>
+        <p style="margin:0 0 18px;font-weight:300;">Intuition helps small businesses get paid faster after their premises are damaged: it organises receipts, works out lost income and builds the claim package.</p>
+        <p style="margin:0 0 18px;font-weight:300;">We're in early testing with small food businesses in Canada. We'll email you when you can try it on a real claim.</p>
+        <p style="margin:0 0 18px;font-weight:300;">Dealing with a claim right now? Just reply to this email. We'd love to hear what it's been like.</p>
+        <p style="margin:0;font-weight:400;">Gaida, Intuition</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body></html>`;
+  const boundary = `intuition-waitlist-${randomUUID()}`;
+  const lines = [
+    `From: ${from}`, `To: ${to}`,
+    "Subject: You're on the Intuition founding owners list",
+    `Date: ${new Date().toUTCString()}`, `Message-ID: <${messageKey}>`,
+    'MIME-Version: 1.0', `Content-Type: multipart/alternative; boundary="${boundary}"`, '',
+    `--${boundary}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '',
+    encodePart(text), '',
+    `--${boundary}`, 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '',
+    encodePart(html), '',
+    `--${boundary}--`, '',
+  ];
+  return Buffer.from(lines.join('\r\n')).toString('base64url');
+}
+
+export async function sendWaitlistMessage(box: Mailbox, recipient: string, firstName: string): Promise<string> {
+  const messageKey = `${randomUUID()}@waitlist.intuition.invalid`;
+  const response = await connectors.proxy('google-mail', '/gmail/v1/users/me/messages/send', {
+    connectionId: box.connectionId, method: 'POST', signal: AbortSignal.timeout(30_000),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ raw: waitlistMessageRaw(box.address, recipient, firstName, messageKey) }),
+  });
+  if (!response.ok) throw new MailError(response.status < 500 ? 502 : 504,
+    response.status < 500 ? 'Gmail rejected the waitlist confirmation.' : 'Gmail delivery is uncertain.');
+  const body = await response.json() as { id?: string };
+  if (!body.id) throw new MailError(504, 'Gmail delivery is uncertain.');
+  return body.id;
+}
+
 export async function findSent(box: Mailbox, messageKey: string): Promise<string | null> {
   const q = encodeURIComponent(`in:sent rfc822msgid:${messageKey}`);
   const response = await connectors.proxy('google-mail', `/gmail/v1/users/me/messages?q=${q}&maxResults=1`, {

@@ -2,8 +2,15 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import express from 'express';
 import type { Server } from 'node:http';
 
-const mocks = vi.hoisted(() => ({ query: vi.fn() }));
-vi.mock('pg', () => ({ default: { Pool: class { query = mocks.query; } } }));
+const mocks = vi.hoisted(() => ({
+  query: vi.fn(), connect: vi.fn(), release: vi.fn(), mailbox: vi.fn(), sendWaitlistMessage: vi.fn(),
+}));
+vi.mock('pg', () => ({ default: { Pool: class { query = mocks.query; connect = mocks.connect; } } }));
+vi.mock('./gmail.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('./gmail.js')>(),
+  mailbox: mocks.mailbox,
+  sendWaitlistMessage: mocks.sendWaitlistMessage,
+}));
 
 let server: Server;
 let base: string;
@@ -35,6 +42,9 @@ afterAll(async () => {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.query.mockResolvedValue({ rowCount: 0, rows: [] });
+  mocks.connect.mockImplementation(async () => ({ query: mocks.query, release: mocks.release }));
+  mocks.mailbox.mockResolvedValue({ address: 'connected@gmail.com', connectionId: 'mock-connection' });
+  mocks.sendWaitlistMessage.mockResolvedValue('gmail-message-id');
 });
 
 describe('fictional demo persistence access and validation', () => {
@@ -97,6 +107,57 @@ describe('fictional demo persistence access and validation', () => {
     expect(mocks.query.mock.calls[0][1]).toEqual(['Demo Owner', 'Demo Cafe', 'Demo City', 'owner@example.invalid', had_claim]);
     expect(mocks.query.mock.calls[0][0]).toContain('ON CONFLICT (email) DO NOTHING RETURNING id');
   });
+  it('sends the confirmation only after inserting a new signup, using only the first name', async () => {
+    mocks.query
+      .mockResolvedValueOnce({ rows: [{ id: 'new-waitlist-id' }], rowCount: 1 })
+      .mockResolvedValueOnce({ rows: [] }) // BEGIN
+      .mockResolvedValueOnce({ rows: [] }) // advisory lock
+      .mockResolvedValueOnce({ rows: [{ id: 'email-send-id' }], rowCount: 1 })
+      .mockResolvedValueOnce({ rows: [] }) // COMMIT
+      .mockResolvedValueOnce({ rows: [] }); // mark sent
+    const response = await fetch(`${base}/api/waitlist`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Gaida Amzar', business: 'Private Business', city: 'Private City', email: 'gaida@example.invalid', had_claim: false }),
+    });
+    expect(response.status).toBe(201);
+    expect(mocks.sendWaitlistMessage).toHaveBeenCalledWith(
+      { address: 'connected@gmail.com', connectionId: 'mock-connection' },
+      'gaida@example.invalid',
+      'Gaida',
+    );
+    expect(mocks.query.mock.calls.at(-1)?.[0]).toContain('UPDATE waitlist_email_sends SET status');
+  });
+  it('returns 201 and keeps the signup when Gmail fails', async () => {
+    mocks.query
+      .mockResolvedValueOnce({ rows: [{ id: 'new-waitlist-id' }], rowCount: 1 })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [{ id: 'email-send-id' }], rowCount: 1 })
+      .mockResolvedValueOnce({ rows: [] });
+    mocks.sendWaitlistMessage.mockRejectedValueOnce(new Error('Gmail unavailable'));
+    const response = await fetch(`${base}/api/waitlist`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Gaida', business: 'Demo Cafe', city: 'Demo City', email: 'gaida@example.invalid', had_claim: false }),
+    });
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({ ok: true });
+    expect(mocks.query.mock.calls.at(-1)?.[0]).toContain('UPDATE waitlist_email_sends SET status');
+    expect(mocks.query.mock.calls.at(-1)?.[1]).toEqual(['new-waitlist-id', 'failed']);
+  });
+  it('keeps the signup when the daily email cap is full', async () => {
+    mocks.query
+      .mockResolvedValueOnce({ rows: [{ id: 'new-waitlist-id' }], rowCount: 1 })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] }) // no reservation: cap reached
+      .mockResolvedValueOnce({ rows: [] });
+    const response = await fetch(`${base}/api/waitlist`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Gaida', business: 'Demo Cafe', city: 'Demo City', email: 'gaida@example.invalid', had_claim: false }),
+    });
+    expect(response.status).toBe(201);
+    expect(mocks.sendWaitlistMessage).not.toHaveBeenCalled();
+  });
   it('politely rejects duplicate waitlist emails without replacing the original entry', async () => {
     const response = await fetch(`${base}/api/waitlist`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -105,6 +166,8 @@ describe('fictional demo persistence access and validation', () => {
     expect(response.status).toBe(409);
     expect(await response.json()).toMatchObject({ error: 'already_joined', message: expect.stringContaining('already on the founding owners list') });
     expect(mocks.query.mock.calls[0][0]).not.toContain('DO UPDATE');
+    expect(mocks.connect).not.toHaveBeenCalled();
+    expect(mocks.sendWaitlistMessage).not.toHaveBeenCalled();
   });
   it('does not expose a waitlist listing route', async () => {
     const response = await fetch(`${base}/api/waitlist`);

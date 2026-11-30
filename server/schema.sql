@@ -15,6 +15,13 @@ CREATE TABLE waitlist (
   had_claim boolean NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE TABLE waitlist_email_sends (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  waitlist_id uuid UNIQUE REFERENCES waitlist(id) ON DELETE SET NULL,
+  recipient text UNIQUE NOT NULL,
+  status text NOT NULL CHECK (status IN ('sending', 'sent', 'failed')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
 -- Keep the send ledger across demo resets so resets cannot bypass send limits.
 CREATE TABLE claim_email_sends (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

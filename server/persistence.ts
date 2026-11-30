@@ -2,6 +2,7 @@ import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import pg from 'pg';
 import { claimEmailRoutes } from './claim-email.js';
+import { mailbox, sendWaitlistMessage } from './gmail.js';
 
 export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const secret = process.env.SESSION_SECRET;
@@ -50,6 +51,28 @@ function claimValid(data: unknown, email: string): boolean {
     && Array.isArray(c.requests) && Array.isArray(c.costQuestions)
     && Array.isArray(c.costAnswers) && Array.isArray(c.followUps)
     && (c.setupStep === null || (Number.isInteger(c.setupStep) && c.setupStep >= 0 && c.setupStep <= 6));
+}
+
+async function reserveWaitlistEmail(waitlistId: string, email: string): Promise<boolean> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('SELECT pg_advisory_xact_lock($1)', [1886221353]);
+    const result = await client.query(
+      `INSERT INTO waitlist_email_sends (waitlist_id, recipient, status)
+       SELECT $1, $2, 'sending'
+       WHERE (SELECT count(*) FROM waitlist_email_sends WHERE created_at >= date_trunc('day', now())) < 50
+       ON CONFLICT (recipient) DO NOTHING RETURNING id`,
+      [waitlistId, email],
+    );
+    await client.query('COMMIT');
+    return result.rows.length > 0;
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 export function persistenceRoutes() {
@@ -103,6 +126,28 @@ export function persistenceRoutes() {
     );
     if (!result.rows.length) {
       res.status(409).json({ error: 'already_joined', message: "You're already on the founding owners list. We'll let you know when you can try Intuition on a real claim." }); return;
+    }
+    const waitlistId = result.rows[0].id as string;
+    const rawFirstName: string = name.trim().split(/\s+/)[0];
+    const firstName = Array.from(rawFirstName)
+      .filter((char: string) => { const code = char.codePointAt(0)!; return code >= 32 && code !== 127; })
+      .slice(0, 40).join('');
+    try {
+      const reserved = await reserveWaitlistEmail(waitlistId, email);
+      if (reserved) {
+        let status = 'failed';
+        try {
+          const box = await mailbox();
+          await sendWaitlistMessage(box, email, firstName);
+          status = 'sent';
+        } catch (error) {
+          console.error('Waitlist confirmation email failed:', error);
+        }
+        await pool.query('UPDATE waitlist_email_sends SET status = $2 WHERE waitlist_id = $1', [waitlistId, status])
+          .catch((error) => console.error('Waitlist email status update failed:', error));
+      }
+    } catch (error) {
+      console.error('Waitlist email reservation failed:', error);
     }
     res.status(201).json({ ok: true });
   });
