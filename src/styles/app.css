@@ -174,6 +174,7 @@ textarea.inp:focus { padding: 11px; }
 .sidebar {
   width: var(--sidebar-width); flex: none; background: var(--surface-panel); border-right: 1px solid var(--stroke-subtle);
   padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh;
+  z-index: 6;
 }
 .acctw { position: relative; }
 .acct {
@@ -186,6 +187,15 @@ textarea.inp:focus { padding: 11px; }
 .menu { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: var(--surface-panel); border: 1px solid var(--stroke-subtle); z-index: 5; display: flex; flex-direction: column; animation: fade 120ms var(--ease) both; }
 .menu button { background: none; border: 0; text-align: left; padding: 10px 16px; font-size: 15px; line-height: 22px; cursor: pointer; }
 .menu button:hover { background: var(--surface-canvas); }
+.sidebar .menu > .rule { margin: 0; }
+.sb-theme { position: relative; }
+.sb-theme .sb-theme-trigger { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.sb-theme-trigger[aria-expanded='true'] { background: var(--surface-selected); }
+.sb-theme-trigger .ic { transform: rotate(-90deg); }
+.sb-theme-flyout { position: absolute; left: 100%; top: -1px; padding-left: 8px; }
+.sb-theme .sb-theme-options { position: static; width: 184px; }
+.sb-theme-options button { display: flex; align-items: center; gap: 8px; }
+.sb-theme-check { display: grid; place-items: center; width: 16px; height: 16px; flex: none; }
 .nav { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
 .nav a {
   height: var(--size-nav-row); padding: 0 10px; display: flex; gap: 10px; align-items: center; font-size: 14px; line-height: 20px;
@@ -390,6 +400,8 @@ textarea.inp:focus { padding: 11px; }
   .ws { flex-direction: column; }
   .sidebar { width: auto; height: auto; position: static; border-right: 0; border-bottom: 1px solid var(--stroke-subtle); padding: 12px 16px; }
   .sb-foot { margin-top: 8px; }
+  .sb-theme-flyout { position: static; padding: 0 8px 4px; }
+  .sb-theme .sb-theme-options { width: auto; }
   .sb-foot .logo { visibility: hidden; }
   .nav { flex-direction: row; overflow-x: auto; margin-top: 8px; }
   .nav a { flex: none; }
