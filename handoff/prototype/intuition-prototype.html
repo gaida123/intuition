@@ -1,0 +1,709 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Intuition prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: a calm claims product for a small business owner
+   IDEA the Intuition Design System, Current flow page, rebuilt screen for screen
+   PICTURE the lost income chart and the claim package, as drawn in Figma
+   COLOUR canvas #f2f2ee, white panels, ink #20201e, Deep blue #214352, Mist #d8e8ec
+   TYPE TWK Lausanne 300 for titles and figures, 400 for everything else
+   LAYOUT 248px sidebar plus main column on a laptop; sidebar becomes a top strip on a phone */
+@font-face{font-family:"TWK Lausanne";font-weight:300;font-style:normal;src:url("fonts/TWKLausanne-300.otf") format("opentype")}
+@font-face{font-family:"TWK Lausanne";font-weight:400;font-style:normal;src:url("fonts/TWKLausanne-400.otf") format("opentype")}
+:root{color-scheme:light;--canvas:#f2f2ee;--panel:#fff;--sel:#d8e8ec;--line:#dadad2;--ctl:#82827a;--ink:#20201e;--ink2:#56564f;--act:#214352;--focus:#146381;--ok-bg:#e1ece3;--ok:#28533d;--warn-bg:#f6e8ca;--warn:#654711;--silver:#a7acaf;--ctx:#3d4142}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+html,body{height:100%}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 15px/22px "TWK Lausanne",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+p{margin:0}
+.t-title{font-weight:300;font-size:40px;line-height:44px;letter-spacing:-1.2px}
+.t-head{font-size:26px;line-height:32px;letter-spacing:-.4px}
+.t-sub{font-size:18px;line-height:24px;letter-spacing:-.15px}
+.t-cap{font-size:12px;line-height:17px}
+.t-label{font-size:14px;line-height:20px}
+.fig-xl{font-weight:300;font-size:56px;line-height:60px;letter-spacing:-2px;white-space:nowrap}
+.fig{font-weight:300;font-size:32px;line-height:36px;letter-spacing:-.8px;white-space:nowrap}
+.money{display:flex;align-items:baseline;gap:2px;font-weight:300;white-space:nowrap}
+.money .c{color:var(--ink2);font-size:20px;line-height:24px;letter-spacing:-.4px}
+.money.m .d{font-size:32px;line-height:36px;letter-spacing:-.8px}.money.m .c{font-size:16px;line-height:20px}
+.money.s .d{font-size:34.7px;line-height:37px;letter-spacing:-1.24px}.money.s .c{font-size:12.4px;line-height:15px}
+.muted{color:var(--ink2)}
+.link{background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:15px;line-height:22px;color:var(--ink)}
+.link.blue{color:var(--act)}
+.link.sec{color:var(--ink2)}
+.btn{height:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;line-height:20px;cursor:pointer;white-space:nowrap;border:1px solid var(--ctl);background:var(--panel);color:var(--ink)}
+.btn.p{background:var(--act);border-color:var(--act);color:#fff}
+.btn:hover{background:#f7f7f4}.btn.p:hover{background:#1a3642}
+.btn:focus-visible,.link:focus-visible,.nav a:focus-visible,.opt:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.w160{width:160px}.w184{width:184px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.field .lb{font-size:14px;line-height:20px}
+.inp{height:44px;border:1px solid var(--ctl);background:var(--panel);padding:0 12px;width:100%;font-size:15px;line-height:22px;outline:0;display:flex;align-items:center;gap:8px}
+.inp:focus,.inp:focus-within{border:2px solid var(--focus);padding:0 11px}
+.inp input,.inp select{border:0;outline:0;background:none;flex:1;height:100%;padding:0;appearance:none;-webkit-appearance:none;cursor:pointer}
+textarea.inp{height:112px;padding:12px;resize:vertical;display:block}
+textarea.inp:focus{padding:11px}
+.inp.r input{text-align:right}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;font-size:12px;line-height:17px;white-space:nowrap}
+.pill i{width:6px;height:6px;display:block}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.ok i{background:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.warn i{background:var(--warn)}
+.pill.info{background:var(--sel);color:var(--act)}.pill.info i{background:var(--act)}
+.badge{background:var(--warn-bg);color:var(--warn);font-size:12px;line-height:17px;padding:2px 8px}
+.ic{width:16px;height:16px;flex:none;display:block}
+.ic path{stroke:currentColor}
+.upload{border:1px dashed var(--ctl);background:var(--panel);padding:40px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;cursor:pointer;width:100%}
+.upload:hover{background:#fafaf8}
+.filerow{background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;padding:12px 16px}
+.thumb{width:32px;height:40px;background:var(--canvas);border:1px solid var(--line);flex:none}
+.filerow .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.kv{display:flex;gap:16px;align-items:center;padding:14px 16px;border-top:1px solid var(--line)}
+.kv:first-child{border-top:0}
+.kv .k{width:200px;flex:none;color:var(--ink2)}
+.kv .v{flex:1}
+.opts{display:flex;gap:8px}
+.opt{width:120px;padding:12px 16px;border:1px solid var(--ctl);background:var(--panel);display:flex;gap:8px;align-items:center;justify-content:center;cursor:pointer}
+.opt[aria-pressed=true]{background:var(--sel)}
+.chk{display:flex;gap:8px;align-items:center;cursor:pointer}
+.chk .box{width:16px;height:16px;border:1px solid var(--ctl);background:var(--panel);display:grid;place-items:center;flex:none}
+.chk .box svg{width:14px;height:14px;display:none}
+.chk[aria-checked=true] .box svg{display:block}
+.err{color:#8a2c1d;font-size:12px;line-height:17px}
+
+/* start */
+.start{display:flex;min-height:100%}
+.brand{width:640px;flex:none;background:var(--sel);position:relative;overflow:hidden;min-height:100vh}
+.brand .ros{position:absolute;left:-330px;top:-80px;width:880px;height:880px}
+.brand p{position:absolute;left:64px;bottom:96px;width:440px;max-width:calc(100% - 96px);color:var(--act)}
+.formside{flex:1;display:flex;flex-direction:column;align-items:center}
+.formside .top{align-self:stretch;padding:24px 40px}
+.formcol{width:440px;max-width:calc(100% - 32px);display:flex;flex-direction:column;gap:24px;margin:auto 0;padding:120px 0 80px}
+.logo{display:flex;gap:8px;align-items:center;font-size:18px;line-height:24px;letter-spacing:-.15px;color:var(--ink);text-decoration:none}
+.logo svg{width:18px;height:20px;display:block}
+.ros path{vector-effect:non-scaling-stroke}
+
+/* setup */
+.setup{padding:40px 0 80px;display:flex;flex-direction:column;align-items:center}
+.setup .top{width:100%;padding:0 48px;display:flex;justify-content:space-between;align-items:center}
+.col{width:880px;max-width:calc(100% - 32px);display:flex;flex-direction:column;gap:32px;padding-top:48px}
+.steps{display:flex;flex-direction:column;gap:8px}
+.bars{display:flex;gap:4px}.bars i{flex:1;height:4px;background:var(--line)}.bars i.on{background:var(--act)}
+.q{display:flex;flex-direction:column;gap:8px}
+.chunk{display:flex;flex-direction:column;gap:16px}
+.actions{display:flex;justify-content:space-between;align-items:center;padding-top:16px;gap:12px}
+.actions.end{justify-content:flex-end}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.list{border:1px solid var(--line);display:flex;flex-direction:column}
+.inline-fix{display:flex;gap:12px;align-items:flex-end;padding:0 16px 12px;background:var(--canvas);max-width:100%}
+.inline-fix .field{width:260px}
+.prow{display:flex;gap:16px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.prow .d{width:80px;flex:none;color:var(--ink2)}
+.prow .w{flex:1}
+.addrow{display:flex;gap:16px;align-items:flex-end;padding:20px;flex-wrap:wrap}
+
+/* workspace */
+.ws{display:flex;min-height:100%}
+.side{width:248px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:20px 16px 24px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.acct{border:1px solid var(--ctl);background:var(--panel);padding:12px;display:flex;gap:8px;align-items:center;cursor:pointer;text-align:left;width:100%;position:relative}
+.acctw{position:relative}
+.acct .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.menu{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--panel);border:1px solid var(--line);z-index:5;display:flex;flex-direction:column}
+.menu button{background:none;border:0;text-align:left;padding:10px 16px;font-size:15px;line-height:22px;font-weight:400;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.menu button:hover{background:var(--canvas)}
+.menu .cur,.menu .cur:hover{background:var(--sel)}
+.menu .dv{display:block;height:1px;background:var(--line)}
+.mo .menu{animation:mFade 120ms var(--ease) both}
+.nav{display:flex;flex-direction:column;gap:4px;margin-top:16px}
+.nav a{height:36px;padding:0 10px;display:flex;gap:10px;align-items:center;font-size:14px;line-height:20px;color:var(--ink2);text-decoration:none;cursor:pointer}
+.nav a .ic{color:var(--ink2)}
+.nav a:hover{background:var(--canvas)}
+.nav a.on{background:var(--sel);color:var(--ink)}
+.nav a span{flex:1}
+.side .logo{margin-top:auto}
+.main{flex:1;padding:40px 48px 64px;display:flex;flex-direction:column;gap:32px}
+.ph{display:flex;flex-direction:column;gap:20px;padding-bottom:24px}
+.ph .row{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px}
+.ph .row .ttl{display:flex;gap:12px;align-items:baseline}
+.ph .rule{height:1px;background:var(--line)}
+.card{background:var(--panel);border:1px solid var(--line);padding:32px;display:flex;flex-direction:column;gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{background:var(--panel);border:1px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:4px}
+.kpi+.kpi{border-left:0}
+.kpi .n{font-weight:300;font-size:40px;line-height:48px;letter-spacing:-.8px;white-space:nowrap}
+.kpi.hi{background:var(--act);border-color:var(--act);color:#fff}
+.kpi.hi .c{opacity:.8}
+.todo{background:var(--panel);border:1px solid var(--line)}
+.todo .it{display:flex;gap:20px;align-items:center;padding:20px 24px}
+.todo .it+.it{border-top:1px solid var(--line)}
+.todo .num{width:28px;flex:none;font-weight:300;font-size:32px;line-height:36px;letter-spacing:-.8px;color:var(--ink2)}
+.todo .it:first-child .num,.todo.blue .num{color:var(--act)}
+.todo .tx{flex:1;display:flex;flex-direction:column;gap:4px}
+.chartbox{position:relative;height:256px}
+.chartbox svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:170px;z-index:3;box-shadow:0 8px 16px rgba(0,0,0,.06)}
+.tip .r{display:flex;justify-content:space-between;gap:16px}
+.legend{display:flex;gap:24px;flex-wrap:wrap}
+.legend .it{display:flex;gap:8px;align-items:center}
+.sw-line{width:20px;height:1.5px;background:var(--ink)}
+.sw-fill{width:12px;height:12px;background:linear-gradient(rgba(33,67,82,.32),rgba(33,67,82,.08))}
+.legend.big{gap:48px}.legend.big .it{align-items:flex-start;gap:12px}.legend.big .it>div:first-child{width:24px;height:22px;display:grid;place-items:center;flex:none}.legend.big .sw-line{width:24px}
+.timeline{position:relative;height:200px;min-width:720px}
+.kd-row{position:absolute;left:0;right:0;cursor:pointer}
+.kd-row:hover,.kd-row.on{background:var(--sel)}
+.kd-row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.kd-card{position:absolute;z-index:4;width:max-content;max-width:300px;background:var(--panel);border:1px solid var(--ctl);padding:14px 16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;cursor:default}
+.mo .kd-card{animation:mFade 120ms var(--ease) both}
+.tlx{position:relative;height:24px;min-width:720px}
+.scroll{overflow-x:auto;overflow-y:visible}
+.split{display:grid;grid-template-columns:minmax(0,624fr) minmax(0,440fr);gap:32px;align-items:start}
+.tabs{display:flex;gap:20px;border-bottom:0}
+.tab{background:none;border:0;padding:12px 4px;display:flex;gap:8px;align-items:center;cursor:pointer;color:var(--ink2);font-size:14px;line-height:20px;border-bottom:2px solid transparent}
+.tab .cnt{background:var(--canvas);padding:2px 8px;font-size:12px;line-height:17px}
+.tab.on{color:var(--ink);border-bottom-color:var(--ink)}.tab.on .cnt{background:var(--sel)}
+.tbl{border:1px solid var(--line);background:var(--panel)}
+.tr{display:flex;gap:16px;align-items:center;padding:0 16px;height:48px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+.tr:last-child{border-bottom:0}
+.tr.h{height:36px;cursor:default;font-size:12px;line-height:17px;color:var(--ink2)}
+.tr .c1{width:120px;flex:none;color:var(--ink2)}.tr .c2{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr .c3{width:160px;flex:none;text-align:right;white-space:nowrap}
+.tr.on{background:var(--sel)}.tr.on::before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:4px;background:var(--act)}
+.tr:not(.h):not(.on):hover{background:#fafaf8}
+.callout{background:var(--panel);border:1px solid var(--line);padding:28px;display:flex;flex-direction:column;gap:24px;min-height:620px}
+.facts .r{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--line)}
+.callout .grow{flex:1}
+.notice{background:var(--panel);border:1px solid var(--line);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.track{display:flex;height:16px}.track i{display:block;height:16px}
+.ptab .r{display:flex;gap:16px;align-items:center;padding:14px 24px;border-bottom:1px solid var(--line)}
+.ptab .r:last-child{border-bottom:0}
+.ptab .r.h{padding:10px 24px;font-size:12px;line-height:17px;color:var(--ink2)}
+.ptab .c1{width:120px;flex:none}.ptab .c2{flex:1}.ptab .c3{width:240px;flex:none}.ptab .c4{width:160px;flex:none;text-align:right;white-space:nowrap}
+.req .hd{display:flex;gap:16px;align-items:flex-start;padding:20px 24px 16px}
+.req .hd .tx{flex:1;display:flex;flex-direction:column;gap:4px}
+.req .bd{padding:0 24px 20px;display:flex;flex-direction:column;gap:12px}
+.given{border-left:2px solid var(--ctl);padding-left:16px;display:flex;flex-direction:column;gap:4px}
+.facts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;padding:32px}
+.facts3>div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.sec{background:var(--panel);border:1px solid var(--line)}
+.sec .hd{display:flex;justify-content:space-between;align-items:center;padding:16px 24px 12px;border-bottom:1px solid var(--line)}
+.sec .bd .r{display:flex;justify-content:space-between;gap:16px;padding:12px 24px;border-top:1px solid var(--line)}
+.sec .bd .r:first-child{border-top:0}
+.pkg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pkg .bx{background:var(--panel);border:1px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+.pkg .top{display:flex;gap:12px;align-items:center;width:100%}
+.pkg .top .t-sub{flex:1}
+.final{background:var(--act);color:#fff;padding:40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
+.final .money .c{color:#fff}
+.final .rows .r{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--sel)}
+.final .btn{border-color:#fff;background:#fff;color:var(--act)}
+.final .btn:hover{background:var(--sel)}
+.sentcard{background:var(--panel);border:1px solid var(--line);display:flex;overflow:hidden}
+.sentcard .tx{flex:1;padding:48px;display:flex;flex-direction:column;gap:16px}
+.sentcard .art{width:360px;flex:none;background:var(--sel);position:relative;overflow:hidden;min-height:280px}
+.sentcard .art svg{position:absolute;left:40px;top:-60px;width:520px;height:520px}
+.prog{display:flex;gap:8px}
+.prog>div{flex:1;display:flex;flex-direction:column;gap:10px}
+.prog i{height:4px;display:block;background:var(--line)}
+
+/* overlays */
+.glass{position:fixed;inset:0;background:rgba(242,242,238,.5);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);z-index:20}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:480px;max-width:100%;background:var(--panel);border-left:1px solid var(--line);z-index:21;display:flex;flex-direction:column}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--line)}
+.sheet .bd{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:20px}
+.sheet .ft,.dialog .ft{display:flex;gap:12px;justify-content:flex-end;padding:20px 24px;border-top:1px solid var(--line)}
+.x{background:none;border:0;cursor:pointer;padding:4px;color:var(--ink2)}
+.preview{background:var(--canvas);padding:16px;display:flex;flex-direction:column;gap:4px}
+.dialog{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:480px;max-width:calc(100% - 32px);background:var(--panel);border:1px solid var(--line);z-index:21;box-shadow:0 12px 20px rgba(0,0,0,.12)}
+.dialog .hd{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.dialog .bd{padding:8px 24px}
+.dialog .r{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;z-index:40;font-size:14px;line-height:20px;max-width:calc(100% - 32px)}
+.jump{position:fixed;right:16px;bottom:16px;z-index:19}
+.jump>button{background:var(--panel);border:1px solid var(--ctl);height:36px;padding:0 12px;cursor:pointer;font-size:13px}
+.jump .list2{position:absolute;right:0;bottom:44px;width:260px;max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 16px rgba(0,0,0,.08)}
+.jump .list2 p{padding:10px 12px 4px;color:var(--ink2);font-size:12px}
+.jump .list2 button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 12px;cursor:pointer;font-size:14px}
+.jump .list2 button:hover{background:var(--canvas)}
+.jump .list2 button.on{background:var(--sel)}
+
+@media(max-width:1180px){.brand{width:44%}.split{grid-template-columns:1fr}.callout{min-height:0}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi+.kpi{border-left:1px solid var(--line)}.kpis .kpi:nth-child(n+3){border-top:0}.kpis .kpi:nth-child(even){border-left:0}}
+@media(max-width:860px){
+.brand{display:none}
+.ws{flex-direction:column}
+.side{width:auto;height:auto;position:static;border-right:0;border-bottom:1px solid var(--line);padding:12px 16px}
+.side .logo{display:none}
+.nav{flex-direction:row;overflow-x:auto;margin-top:8px}
+.nav a{flex:none}
+.main{padding:24px 16px 80px}
+.setup .top{padding:0 16px}
+.final,.grid2,.pkg{grid-template-columns:1fr}
+.sentcard{flex-direction:column}.sentcard .art{width:auto;min-height:200px}.sentcard .tx{padding:28px}
+.ph .row{flex-wrap:wrap}
+}
+@media(max-width:600px){
+.t-title{font-size:32px;line-height:36px}
+.fig-xl,.money .d{font-size:40px !important;line-height:44px !important}
+.two{grid-template-columns:1fr}
+.kpis{grid-template-columns:1fr}.kpis .kpi{border-left:1px solid var(--line) !important;border-top:0}.kpis .kpi:first-child{border-top:1px solid var(--line)}
+.kv{flex-wrap:wrap;gap:4px 16px}.kv .k{width:100%}
+.todo .it{flex-wrap:wrap}.todo .it .btn{width:100%}
+.ptab .c3{display:none}.ptab .c1{width:64px}.ptab .c4{width:auto}
+.tr .c1{width:60px}.tr .c3{width:90px}
+.prow{flex-wrap:wrap}
+.actions .muted{display:none}
+.w160{width:auto;flex:1}
+.card{padding:20px}
+.final{padding:24px}
+.facts3{gap:24px;padding:20px;grid-template-columns:1fr}
+.legend.big{gap:16px;flex-direction:column}
+}
+
+/* motion */
+:root{--ease:cubic-bezier(.2,0,0,1);--ease-in:cubic-bezier(.4,0,1,1)}
+.btn,.nav a,.link,.opt,.chk .box,.jump button,.acct,.upload,.inp{transition:background-color 120ms var(--ease),border-color 120ms var(--ease),color 120ms var(--ease)}
+@keyframes mRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes mFwd{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes mBack{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes mFade{from{opacity:0}to{opacity:1}}
+@keyframes mFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes mSheet{from{transform:translateX(100%)}to{transform:none}}
+@keyframes mSheetOut{from{transform:none}to{transform:translateX(100%)}}
+@keyframes mDlg{from{opacity:0;transform:translate(-50%,calc(-50% + 8px))}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes mDlgOut{from{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(-50%,calc(-50% + 8px))}}
+@keyframes mBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes mToast{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.mo .m-rise{animation:mRise 200ms var(--ease) both}
+.mo .m-fwd{animation:mFwd 220ms var(--ease) both}
+.mo .m-back{animation:mBack 220ms var(--ease) both}
+.mo .glass.m-in{animation:mFade 240ms var(--ease) both}
+.mo .sheet.m-in{animation:mSheet 280ms var(--ease) both}
+.mo .dialog.m-in{animation:mDlg 240ms var(--ease) both}
+.mo .glass.m-out{animation:mFadeOut 160ms var(--ease-in) both}
+.mo .sheet.m-out{animation:mSheetOut 160ms var(--ease-in) both}
+.mo .dialog.m-out{animation:mDlgOut 160ms var(--ease-in) both}
+.mo .bars i.grow{transform-origin:left;animation:mBar 320ms var(--ease) 80ms both}
+.mo .c-line{stroke-dasharray:1;animation:mDraw 900ms var(--ease) both}
+.mo .c-fill{animation:mFade 400ms var(--ease) 800ms both}
+.mo .toast{animation:mToast 200ms var(--ease) both}
+.mo .toast.out{animation:mFadeOut 160ms var(--ease-in) both}
+.mo .sentcard .art{animation:mFade 900ms var(--ease) 200ms both}
+.notes{position:absolute;right:0;bottom:44px;width:380px;max-width:calc(100vw - 32px);max-height:76vh;overflow:auto;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 16px rgba(0,0,0,.08);display:flex;flex-direction:column}
+.notes .nh{padding:16px 16px 12px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line)}
+.notes .nc{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.notes .nc .link{font-size:14px}
+.notes .n{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.notes .n:last-child{border-bottom:0}
+.notes .n.here{background:var(--canvas)}
+.notes .n .nt{display:flex;justify-content:space-between;gap:12px}
+.notes p{font-size:14px;line-height:20px}
+.notes .t-cap{font-size:12px;line-height:17px}
+.jump .btns{display:flex;gap:8px}
+@media(prefers-reduced-motion:reduce){.btn,.nav a,.link{transition:none}}
+.dsec{display:flex;flex-direction:column;gap:16px;min-width:0}
+.dtop{display:block}
+.dp{padding:24px 28px;gap:24px;min-width:0}
+.dp.yc{justify-content:space-between;gap:20px}
+.yc-rows{display:flex;border-top:1px solid var(--line);padding-top:20px}
+.todo2{justify-content:flex-start}.todo2 .todo{border:0}.todo2 .todo .it{padding:16px 0;flex-wrap:wrap;border-top:1px solid var(--line)}.todo2 .todo .it:last-child{padding-bottom:0}
+.todo2 .rows .it{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 0;border-top:1px solid var(--line)}
+.todo2 .rows .it:last-child{padding-bottom:0}
+
+@media(max-width:1180px){.dtop{grid-template-columns:1fr}}
+.yc-top{display:flex;flex-direction:column;gap:20px}
+.yc-fig{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pbar{height:24px;background:var(--sel)}.pbar i{display:block;height:100%;background:var(--act)}
+.mo .pbar.grow i{transform-origin:left;animation:mBar 600ms var(--ease) both}
+.yc-split{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}.yc-split>div,.yc-rows>div{display:flex;flex-direction:column;gap:4px}.yc-split .r{text-align:right}
+@media(max-width:600px){.yc{padding:20px}.yc-split .r{text-align:left}}
+.w140{width:140px;flex:none}
+</style>
+
+<div id="app"></div>
+<div id="ov"></div>
+<input type="file" id="file" hidden multiple>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm=(n,c=true)=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:c?2:0,maximumFractionDigits:c?2:0});
+const fr=n=>fm(Math.round(n),false);
+const split=n=>{const s=fm(n);const i=s.lastIndexOf('.');return [s.slice(0,i),s.slice(i)]};
+const money=(n,cls='')=>{const [d,c]=split(n);return `<div class="money ${cls}"><span class="d ${cls?'':'fig-xl'}">${d}</span><span class="c">${c}</span></div>`};
+
+const P=(d)=>`<svg class="ic" viewBox="0 0 16 16" fill="none">${d.map(x=>`<path d="${x}" stroke-width="1.25" stroke-linecap="square"/>`).join('')}</svg>`;
+const IC={
+dashboard:P(['M3.43 13.71V8','M8 13.71V3.43','M12.57 13.71V10.29']),
+receipts:P(['M3.43 2.29H12.57V13.71','M12.57 13.71H3.43V2.29','M6.29 6.86H9.71']),
+lost:P(['M2.29 4.57L6.29 8.57L9.14 5.71','M9.14 5.71L13.71 11.43','M10.29 11.43H13.71V8']),
+payments:P(['M2.29 4H13.71V12','M13.71 12H2.29V4','M2.29 7.43H13.71']),
+pkg:P(['M2.29 3.43H6.29L8 5.71','M8 5.71H13.71V13.71','M13.71 13.71H2.29V3.43']),
+details:P(['M2.29 3.43L8 1.71L13.71 3.43','M13.71 3.43V8.57L8 14.29','M8 14.29L2.29 8.57V3.43']),
+close:P(['M3.43 3.43L12.57 12.57','M12.57 3.43L3.43 12.57']),
+check:P(['M2.29 8.57L6.29 12.57','M6.29 12.57L13.71 3.43']),
+chev:P(['M3.43 5.71L8 10.29','M8 10.29L12.57 5.71'])};
+const SEL=`<svg width="12" height="7" viewBox="0 0 12 7" fill="none"><path d="M.88.88l5 5 5-5" stroke="#56564F" stroke-width="1.25" stroke-linecap="square"/></svg>`;
+const CAL=`<svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M.63.63h12M.63 4.63h12M.63 8.63h12" stroke="#56564F" stroke-width="1.25" stroke-linecap="square"/></svg>`;
+const SYM=`<svg viewBox="0 0 18 20"><path fill="#20201E" d="M0 3.48C0 1.56 1.56 0 3.48 0c1.92 0 3.48 1.56 3.48 3.48 0 .29-.04.57-.1.84-.06.22-.09.45-.09.68 0 1.38 1.12 2.5 2.5 2.5.69 0 1.31-.28 1.76-.72.63-.62 1.5-1.01 2.45-1.01 1.92 0 3.48 1.56 3.48 3.48s-1.56 3.48-3.48 3.48c-.96 0-1.82-.39-2.45-1.01-.45-.45-1.07-.72-1.76-.72-1.38 0-2.5 1.12-2.5 2.5 0 .24.03.47.09.68.07.27.1.55.1.84 0 1.92-1.56 3.48-3.48 3.48S0 16.95 0 15.02c0-1.59 1.06-2.93 2.51-3.35 1.09-.27 1.9-1.25 1.9-2.42s-.81-2.15-1.9-2.42C1.06 6.41 0 5.07 0 3.48zm5.23 6.64l1.63.94 1.63-.94V8.23l-1.63-.94-1.63.94v1.89z"/></svg>`;
+const LOGO=`<span class="logo">${SYM}Intuition</span>`;
+const RC=[[355,200],[345.55,235.25],[319.75,261.05],[284.5,270.5],[249.25,261.05],[223.45,235.25],[214,200],[223.45,164.75],[249.25,138.95],[284.5,129.5],[319.75,138.95],[345.55,164.75]];
+const ROS=`<svg class="ros" viewBox="0 0 400 400" fill="none"><g opacity=".7" stroke="#214352" stroke-width="1">${RC.map(([x,y])=>`<circle cx="${x-84.5}" cy="${y}" r="84.5"/>`).join('')}</g><g opacity=".46" stroke="#214352" stroke-width=".8"><circle cx="200" cy="200" r="155.5"/><circle cx="200" cy="200" r="17"/></g></svg>`;
+
+/* demo data */
+const init=()=>({
+ receipts:[
+  {id:1,date:'Nov 4',full:'Nov 4, 2026',desc:'Emergency plumber callout',amt:1240,file:'plumber-invoice.pdf',cat:'Repairs',match:'Policy section 4.2, property damage',why:'The plumber stopped the burst pipe, which section 4.2 covers.',ok:true},
+  {id:2,date:'Nov 13',full:'Nov 13, 2026',desc:'Floor drying equipment rental',amt:860,file:'drying-rental.jpg',cat:'Equipment rental',match:'Policy section 4.2, property damage',why:'The rental dried the flooded floor after the burst pipe, which section 4.2 covers.',ok:false},
+  {id:3,date:'Nov 14',full:'Nov 14, 2026',desc:'Replacement stock, dairy',amt:412.5,file:'dairy-restock.pdf',cat:'Replacement stock',match:'Policy section 3.1, spoiled stock',why:'The dairy spoiled while the store was closed, which section 3.1 covers.',ok:false},
+  {id:4,date:'Nov 15',full:'Nov 15, 2026',desc:'receipt-0412',amt:null,file:'receipt-0412.jpg',cat:'Not read yet',match:'Policy section 4.2, property damage',why:'Matched from the date and supplier. Add the total to confirm it.',ok:false}],
+ payments:[{date:'Nov 20',from:'Coastal Mutual Insurance',what:'Advance',setup:'Advance from Coastal Mutual',amt:10000},{date:'Nov 27',from:'Coastal Mutual Insurance',what:'Second advance',setup:'Second advance',amt:6000}],
+ paidYes:true,closedYes:true,stillClosed:false,requestSent:false,sent:false,costQ:3,costAns:['Stopped','Stopped','Kept paying'],
+ sel:2,tab:'review',fromPkg:false,returnTo:null,confirm:false,confirmErr:false,acct:false,edit:null,dEdit:null,kd:null,
+ det:{business:{Name:'Ruben’s Store',Type:'Grocery store',Address:'1180 Commercial Drive, Vancouver',Phone:'604 555 0188'},adjuster:{Name:'Jordan Patel',Email:'jordan.patel@coastalmutual.example'},what:{Cause:'Water, burst pipe','Date of loss':'Nov 2, 2026',Closed:'Nov 3 to Nov 23'}},
+ policy:{'Insurance company':'Coastal Mutual Insurance','Policy number':'CMB-4471902','Deductible':'$1,000.00','Business interruption limit':'$50,000.00','Property damage limit':'$250,000.00','Proof of loss due':'Dec 23, 2026'},
+ answer:'Attached the statement from our bank, covering Oct 1 to Oct 31.',
+ attach:['october-statement.pdf'],followups:[]
+});
+let S=init();
+const LOST=36172;
+const costs=()=>S.receipts.reduce((a,r)=>a+(r.amt||0),0);
+const claim=()=>costs()+LOST;
+const paid=()=>S.payments.reduce((a,p)=>a+p.amt,0);
+const toReview=()=>S.receipts.filter(r=>!r.ok).length;
+
+/* routing */
+const SCREENS=[['Start',[['create','Create account'],['sign-in','Sign in'],['check-email','Check your email']]],['Setup',[['business','Business'],['policy','Policy'],['what-happened','What happened'],['receipts','Receipts'],['sales','Sales'],['setup-payments','Payments'],['review','Review']]],['Workspace',[['dashboard','Dashboard'],['lost-income','Lost income'],['costs','Costs and receipts'],['payments','Payments'],['add-payment','Add a payment'],['requests','Insurer requests'],['details','Claim details'],['package','Claim package']]],['Send',[['confirm-send','Confirm send'],['sent','Claim sent'],['tracking','Tracking']]]];
+const ALL=SCREENS.flatMap(g=>g[1].map(x=>x[0]));
+let MO=!matchMedia('(prefers-reduced-motion: reduce)').matches,notesOpen=false,lastR=null,chartT0=0;
+let lastD=null;
+let route='create',base='payments',jumpOpen=false,toastT;
+const isOv=r=>r==='add-payment'||r==='confirm-send';
+const go0=r=>{S.kd=null;if(r!=='details')S.dEdit=null;if(r===route){render();return}if(location.hash.slice(1)===r){route=r;render()}else location.hash=r};
+let leaving=false;
+const go=r=>{if(MO&&isOv(route)&&!isOv(r)&&!leaving){const els=document.querySelectorAll('#ov .glass,#ov .sheet,#ov .dialog');if(els.length){leaving=true;els.forEach(e=>{e.classList.remove('m-in');e.classList.add('m-out')});setTimeout(()=>{leaving=false;go0(r)},160);return}}go0(r)};
+const fromHash=()=>{const h=location.hash.slice(1);route=ALL.includes(h)?h:'create';render();window.scrollTo(0,0)};
+addEventListener('hashchange',fromHash);
+const toast=m=>{clearTimeout(toastT);let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.classList.remove('out');t.textContent=m;toastT=setTimeout(()=>{if(!MO){t.remove();return}t.classList.add('out');setTimeout(()=>t.remove(),160)},2600)};
+
+/* shared pieces */
+const btn=(l,a,p,cls='')=>`<button class="btn ${p?'p':''} ${cls}" ${a}>${l}</button>`;
+const inp=(lb,v,id)=>`<div class="field"><label for="${id}">${lb}</label><div class="inp"><input id="${id}" value="${esc(v)}"></div></div>`;
+const selF=(lb,v,opts,id)=>`<div class="field"><label for="${id}">${lb}</label><div class="inp"><select id="${id}">${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>${SEL}</div></div>`;
+const dateF=(lb,v,id)=>`<div class="field"><label for="${id}">${lb}</label><div class="inp"><input id="${id}" value="${esc(v)}" placeholder="Pick a date">${CAL}</div></div>`;
+const pill=(t,l)=>`<span class="pill ${t}"><i></i>${l}</span>`;
+const chk=(on,l,a)=>`<div class="chk" role="checkbox" tabindex="0" aria-checked="${on}" ${a}><span class="box">${IC.check}</span>${l}</div>`;
+const NAV=[['dashboard','Dashboard','dashboard'],['costs','Costs and receipts','receipts'],['lost-income','Lost income','lost'],['payments','Payments','payments'],['package','Claim package','pkg'],['details','Claim details','details']];
+const sideFor=r=>({costs:'costs','lost-income':'lost-income',payments:'payments','add-payment':base==='tracking'?'package':'payments',requests:'dashboard',details:'details',package:'package','confirm-send':'package',sent:'dashboard',tracking:'package'})[r]||'dashboard';
+const side=r=>{const on=sideFor(r),n=toReview();return `<aside class="side">
+<div class="acctw"><button class="acct" data-a="acct" aria-expanded="${S.acct}"><span class="tx"><span class="t-cap muted">Business account</span><span class="t-sub">Ruben’s Store</span></span>${IC.chev}</button>
+${S.acct?`<div class="menu" role="menu"><button data-go="sign-in">Sign out</button></div>`:''}</div>
+<nav class="nav">${NAV.map(([k,l,i])=>`<a class="${k===on?'on':''}" data-go="${k}" tabindex="0">${IC[i]}<span>${l}</span>${k==='costs'&&n?`<em class="badge" style="font-style:normal">${n}</em>`:''}</a>`).join('')}</nav>
+${LOGO}</aside>`};
+const ph=(t,count,action)=>`<div class="ph"><div class="row"><div class="ttl"><p class="t-title">${t}</p>${count!=null?`<p class="t-title muted">${count}</p>`:''}</div>${action||''}</div><div class="rule"></div></div>`;
+const ws=(r,body)=>`<div class="ws">${side(r)}<main class="main">${body}</main></div>`;
+
+/* chart */
+const AY=[19.9,35.3,27.6,29.4,15,1,14.7,17.8,28.4,39.2,20.6,14.5,9.9,3.2,24.6,31.5,28.7,31.4,10.1,4.5,14.8,157.2,159,156.9,159.8,156.9,159.3,157.1,158.5,157.4,157.9,158,157.4,158.6,157.1,159.3,156.9,159.7,157,158.9,157.2,158.2,157.6,126.3,98.4,59.2,7.4,11.7,7.5,19.2,37.5,27.8,25.7,15.8,0,14.7,21.8,27.4,38.9,20.7,10.7,11.2,4.7,24.3,34.7,27.1,29,10.9,2.2,16.5,18];
+const UYr=[13.46,13.8,32,35,18.1,16.7,4.1,4.2,25.5,26.1,31.3,28.6,5.7,7.6,10.4,14.2,35.7,30.3,20.3,17.3,0,8.9,24.3];
+const usd=py=>(210-py)/162.6*2000;
+const ACT=AY.map(y=>usd(50.097+y));
+const USU={};UYr.forEach((v,i)=>USU[20+i]=usd(51.438+v));{const a=USU[42],b=usd(51.438+6.06);for(let i=43;i<=46;i++)USU[i]=a+(b-a)*(i-42)/4}
+const dayName=i=>{const d=new Date(2026,9,13+i);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const chart=()=>`<div class="chartbox" data-chart><svg></svg></div>`;
+const drawCharts=()=>document.querySelectorAll('[data-chart]').forEach(box=>{
+ const svg=box.querySelector('svg');
+ const draw=()=>{const el=performance.now()-chartT0,an=MO&&el<1200;const W=box.clientWidth,H=box.clientHeight;if(W<80)return;const L=48,R=W,top=47.4,bot=210,n=AY.length-1;
+  const x=i=>L+(R-L)*i/n,y=v=>bot-(bot-top)*v/2000;
+  const ap=ACT.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+  const ui=Object.keys(USU).map(Number).sort((a,b)=>a-b);
+  const top_=ui.map(i=>`${x(i).toFixed(1)},${y(USU[i]).toFixed(1)}`);
+  const bottom=ui.slice().reverse().map(i=>`${x(i).toFixed(1)},${y(ACT[i]).toFixed(1)}`);
+  const step=W<520?1000:500;let g='',lab='';
+  for(let v=0;v<=2000;v+=500){g+=`<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="#a7acaf" stroke-opacity=".48" stroke-width=".5"/>`;if(v%step===0)lab+=`<text x="40" y="${y(v)+4}" text-anchor="end">${v?fm(v,false):'$0'}</text>`}
+  const tk=i=>`<line x1="${x(i)}" x2="${x(i)}" y1="212" y2="220" stroke="#20201e"/><text x="${x(i)}" y="244" text-anchor="middle" fill="#20201e">${dayName(i)}</text>`;
+  svg.innerHTML=`<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#214352" stop-opacity=".32"/><stop offset="1" stop-color="#214352" stop-opacity=".04"/></linearGradient></defs>
+  <g font-size="12" fill="#56564f">${g}${lab}<text x="${L}" y="244">Oct 13</text><text x="${R}" y="244" text-anchor="end">Dec 22</text>${tk(21)}${tk(41)}</g>
+  <g class="${an?'c-fill':''}" style="${an?`animation-delay:${800-el}ms`:''}"><polygon points="${top_.join(' ')} ${bottom.join(' ')}" fill="url(#gf)"/>
+  <polyline points="${top_.join(' ')}" fill="none" stroke="#214352" stroke-width="1.3" stroke-dasharray="4 4"/></g>
+  <polyline class="${an?'c-line':''}" style="${an?`animation-delay:${-el}ms`:''}" pathLength="1" points="${ap.join(' ')}" fill="none" stroke="#20201e" stroke-width="1.3" stroke-linejoin="round"/>
+  <g class="hv" visibility="hidden"><line y1="${top-8}" y2="${bot}" stroke="#82827a" stroke-width=".5"/><rect width="7" height="7" fill="#20201e"/></g>
+  <rect x="${L}" y="0" width="${R-L}" height="${bot}" fill="transparent" class="hit"/>`;
+  const hv=svg.querySelector('.hv'),hit=svg.querySelector('.hit');
+  const show=e=>{const b=svg.getBoundingClientRect();const px=e.clientX-b.left;const i=Math.max(0,Math.min(n,Math.round((px-L)/(R-L)*n)));
+   hv.setAttribute('visibility','visible');hv.querySelector('line').setAttribute('x1',x(i));hv.querySelector('line').setAttribute('x2',x(i));const rc=hv.querySelector('rect');rc.setAttribute('x',x(i)-3.5);rc.setAttribute('y',y(ACT[i])-3.5);
+   let t=box.querySelector('.tip');if(!t){t=document.createElement('div');t.className='tip';box.appendChild(t)}
+   const u=USU[i];t.innerHTML=`<p class="t-cap muted">${dayName(i)}, 2026</p>`+(u!=null?`<div class="r"><span>Usual</span><span>${fr(u)}</span></div><div class="r"><span>Actual</span><span>${fr(ACT[i])}</span></div><div class="r muted"><span>Missed</span><span>${fr(Math.max(0,u-ACT[i]))}</span></div>`:`<div class="r"><span>Your sales</span><span>${fr(ACT[i])}</span></div>`);
+   const tw=t.offsetWidth;let lx=x(i)+14;if(lx+tw>W)lx=x(i)-14-tw;t.style.left=lx+'px';t.style.top='0px'};
+  hit.addEventListener('pointermove',show);hit.addEventListener('pointerdown',show);
+  hit.addEventListener('pointerleave',()=>{hv.setAttribute('visibility','hidden');box.querySelector('.tip')?.remove()})};
+ draw();new ResizeObserver(draw).observe(box)});
+
+/* screens */
+const V={};
+const startShell=inner=>`<div class="start"><div class="brand">${ROS}<p class="t-head">You own your data. We work for you, not the insurer.</p></div><div class="formside"><div class="top">${LOGO}</div><div class="formcol">${inner}</div></div></div>`;
+V.create=()=>startShell(`<p class="t-title">Save your claim</p><p class="muted">We email you a link instead of a password. Open it any time to pick up where you left off.</p>${inp('Your name','Ruben Chen','nm')}${inp('Email','ruben@rubensstore.com','em')}<div>${btn('Email me a link','data-go="check-email"',1)}</div><p class="muted">Already have an account? <button class="link sec" data-go="sign-in">Sign in</button></p>`);
+V['sign-in']=()=>startShell(`<p class="t-title">Sign in</p><p class="muted">We email you a link to open your claim. No password needed.</p>${inp('Email','ruben@rubensstore.com','em')}<div>${btn('Email me a link','data-go="check-email"',1)}</div><p class="muted">New to Intuition? <button class="link sec" data-go="create">Create account</button></p>`);
+V['check-email']=()=>startShell(`<p class="t-title">Check your email</p><p class="muted">We sent a link to ruben@rubensstore.com. Open it on this device and you will land back on your claim.</p><div>${btn('Open email','data-go="business"',1)}</div><div style="display:flex;gap:24px"><button class="link" data-a="resend">Resend link</button><button class="link" data-go="create">Change email</button></div>`);
+const STEPS=['business','policy','what-happened','receipts','sales','setup-payments','review'];
+const setup=(n,title,sub,body,last)=>{const back=n>1?btn('Back',`data-go="${STEPS[n-2]}"`,0,'w160'):'';const ret=S.returnTo;
+ const next=last?btn('Open my workspace','data-go="dashboard"',1,'w160'):ret?btn('Save',`data-a="saveReturn"`,1,'w160'):btn('Continue',`data-go="${STEPS[n]}"`,1,'w160');
+ return `<div class="setup"><div class="top">${LOGO}<button class="link sec" data-go="create">Exit setup</button></div><div class="col">
+<div class="steps"><p class="t-cap">Step ${n} of 7</p><div class="bars">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div></div>
+<div class="q"><p class="t-title">${title}</p><p class="muted">${sub}</p></div>${body}
+<div class="actions ${n===1&&!ret?'end':''}">${ret?btn('Cancel',`data-a="cancelReturn"`,0,'w160'):back}${n>1||ret?'<p class="t-cap muted">Saved as you go</p>':''}${next}</div></div></div>`};
+V.business=()=>setup(1,'Tell us about your business','This goes on the cover of your claim.',`<div class="chunk"><p class="t-sub">Your business</p><div class="two">${inp('Business name','Ruben’s Store','bn')}${selF('Type of business','Grocery store',['Grocery store','Cafe','Restaurant','Retail shop','Salon','Other'],'bt')}</div>${inp('Usual opening hours','7 am to 5 pm, 7 days','bh')}</div>
+<div class="chunk"><p class="t-sub">How the insurer reaches you</p><div class="two">${inp('Your name','Ruben Chen','yn')}${inp('Phone','604 555 0188','yp')}</div>${inp('Business address','1180 Commercial Drive, Vancouver','ba')}</div>`);
+V.policy=()=>setup(2,'Add your insurance policy','Upload your policy or declarations page and we will fill in what we can. You can also type it, or skip and add it later.',`
+<button class="upload" data-a="file"><span>Drop your policy here, or browse your files</span><span class="t-cap muted">PDF or photos of each page</span></button>
+<div class="filerow"><span class="thumb"></span><span class="tx"><span>coastal-mutual-policy-2026.pdf</span><span class="t-cap muted">Read 14 pages, found 6 details</span></span>${pill('ok','Read')}</div>
+<div class="chunk" style="gap:12px"><p class="t-sub">What we read from your policy</p><div class="panel">${Object.entries(S.policy).map(([k,v],i)=>`<div class="kv"><span class="k">${k}</span>${S.edit===k?`<span class="v"><div class="inp"><input id="pe" value="${esc(v)}"></div></span><button class="link" data-a="pSave">Save</button><button class="link sec" data-a="pCancel">Cancel</button>`:`<span class="v">${esc(v)}</span><span class="t-cap muted">${['Page 1','Page 1','Page 3','Page 4','Page 4','Page 9, 30 days after reopening'][i]}</span><button class="link" data-a="pEdit" data-k="${k}">Edit</button>`}</div>`).join('')}</div></div>
+<div class="chunk" style="gap:12px"><p class="t-sub">From your insurer, not your policy</p><p class="muted">Your claim number and adjuster come from Coastal Mutual after you report the loss. Leave them empty if they are not assigned yet.</p><div class="two">${inp('Claim number','CM-2026-118473','cn')}${inp('Adjuster’s name','Jordan Patel','an')}</div></div>`);
+V['what-happened']=()=>setup(3,'Tell us what happened','A few sentences is enough. We use this to match your costs to the right part of your policy.',`
+${selF('What caused the damage','Water, burst pipe',['Water, burst pipe','Fire','Storm','Break-in','Power outage','Other'],'wc')}
+${dateF('Date of loss','Nov 2, 2026','dl')}
+<div class="field"><label for="wh">What happened</label><textarea class="inp" id="wh">A pipe burst in the back room overnight and flooded the floor. We closed the next morning.</textarea></div>
+<div><button class="link" data-a="file">Add photos (optional)</button></div>
+<div style="height:1px;background:var(--line)"></div>
+<div class="chunk" style="gap:12px"><p class="t-sub">Did your business close?</p><div class="opts"><button class="opt" aria-pressed="${S.closedYes}" data-a="closed" data-v="1">${S.closedYes?IC.check:''}Yes</button><button class="opt" aria-pressed="${!S.closedYes}" data-a="closed" data-v="0">${!S.closedYes?IC.check:''}No</button></div></div>
+${S.closedYes?`<div class="two">${inp('Date you closed','Nov 3, 2026','dc')}${S.stillClosed?'<div></div>':inp('Date you reopened','Nov 23, 2026','dr')}</div>${chk(S.stillClosed,'Still closed','data-a="still"')}`:''}`);
+V.receipts=()=>{const r4=S.receipts[3];return setup(4,'Add your receipts','Repairs, replacement stock, rentals, anything you paid because of the damage. We read each one and match it to your policy.',`
+<button class="upload" data-a="file"><span>Drop receipts here, or browse your files</span><span class="t-cap muted">PDF, photos and screenshots up to 20 MB</span></button>
+<div class="list">${S.receipts.map(r=>`<div class="filerow"><span class="thumb"></span><span class="tx"><span>${r.file}</span><span class="t-cap muted">${r.amt==null?'We could not read the total. Type it in below.':`${r.desc}, ${fm(r.amt)}, ${r.ok?'match confirmed by you':'suggested policy match'}`}</span></span>${r.ok?pill('ok','Confirmed'):pill('warn','To review')}</div>`).join('')}
+${r4.amt==null?`<div class="inline-fix"><div class="field"><label for="r4">Total on receipt-0412</label><div class="inp"><span>$</span><input id="r4" inputmode="decimal"></div></div>${btn('Save','data-a="r4save"')}</div>`:''}</div>
+<div class="total"><p class="muted">${S.receipts.length} receipts so far, ${toReview()} to review</p><p class="fig">${fm(costs())}</p></div>`)};
+V.sales=()=>setup(5,'Add your past sales','We compare what you would normally have sold while closed with what you actually sold. Export a sales report from your point of sale and drop it here.',`
+<div class="filerow" style="border:1px solid var(--line)"><span class="thumb"></span><span class="tx"><span>square-sales-2024-2026.csv</span><span class="t-cap muted">757 days imported, Nov 1, 2024 to Nov 27, 2026</span></span>${pill('ok','Imported')}</div>
+<div class="card" style="padding:24px;gap:12px"><p class="t-label">Lost while you were closed</p><p class="fig-xl">${fm(LOST)}</p><p>A normal week brings in about $12,057. You were closed 21 days, Nov 3 to Nov 23.</p></div>`);
+V['setup-payments']=()=>setup(6,'Payments from your insurer','Advances count toward your claim and lower what is still owed.',`
+<div class="chunk" style="gap:12px"><p class="t-sub">Has Coastal Mutual paid you anything yet?</p><div class="opts"><button class="opt" aria-pressed="${S.paidYes}" data-a="paid" data-v="1">${S.paidYes?IC.check:''}Yes</button><button class="opt" aria-pressed="${!S.paidYes}" data-a="paid" data-v="0">${!S.paidYes?IC.check:''}Not yet</button></div></div>
+${S.paidYes?`<div class="panel">${S.payments.map((p,i)=>`<div class="prow"><span class="d">${esc(p.date)}</span><span class="w">${esc(p.setup)}</span><span>${fm(p.amt)}</span><button class="link sec" style="text-decoration:none" data-a="rmPay" data-i="${i}">Remove</button></div>`).join('')}
+<div class="addrow"><div style="width:200px">${dateF('Date paid','','np-d')}</div><div style="flex:1;min-width:180px">${inp('What it was for','','np-w').replace('value=""','placeholder="For example, advance"')}</div><div class="field" style="width:180px"><label for="np-a">Amount</label><div class="inp r"><span>$</span><input id="np-a" inputmode="decimal" placeholder="0.00"></div></div>${btn('Add','data-a="addPay"')}</div></div>`:''}
+<div class="total"><p class="muted">Paid so far</p><p class="fig">${fm(S.paidYes?paid():0)}</p></div>`);
+V.review=()=>setup(7,'Here is your claim so far','Check the numbers. Anything marked can be finished from your workspace.',`
+<div style="display:flex;flex-direction:column;gap:4px"><p class="t-label">What you can claim so far</p><p class="fig-xl">${fm(claim())}</p><p class="t-cap muted">Costs and lost income. Payments are subtracted on your dashboard.</p></div>
+<div class="panel">${[['Business','Ruben’s Store, Vancouver','business','Edit'],['Policy','Coastal Mutual, CMB-4471902','policy','Edit'],['What happened','Burst pipe, closed Nov 3 to Nov 23','what-happened','Edit'],['Receipts',`${S.receipts.length} receipts, ${toReview()} to review`,'receipts',toReview()?`Review ${toReview()}`:'Edit'],['Sales','Lost income $36,172.00','sales','Edit'],['Payments',`${S.payments.length} advances, ${fm(paid())}`,'setup-payments','Edit']].map(([k,v,g,l])=>`<div class="kv"><span class="k">${k}</span><span class="v">${v}</span><button class="link" data-a="editFrom" data-to="${g}" data-back="review">${l}</button></div>`).join('')}</div>`,true);
+
+V.dashboard=()=>{const n=toReview(),items=[];
+ if(S.sent)items.push(['Your claim is with Coastal Mutual','Sent Nov 29 to Jordan Patel.',btn('See where your claim is','data-go="tracking"',1,'w140')]);
+ else{if(!S.requestSent)items.push(['Send your answer to Jordan','About your October bank statement. Due Dec 1.',btn('Open request','data-go="requests"',1,'w140')]);
+ if(n)items.push([`Review ${n} receipt${n>1?'s':''}`,'Confirm the policy match on each one.',btn('Review receipts','data-a="toCosts"',items.length===0,'w140')]);
+ {const left=4-S.costAns.length;if(left>0)items.push(['Finish the costs questions',`${left} question${left>1?'s':''} left about what you kept paying.`,btn('Answer','data-go="lost-income"',items.length===0,'w140')])}
+ if(!items.length)items.push(['Your claim package is ready','Check it once more, then send it to Coastal Mutual.',btn('Open claim package','data-go="package"',1,'w140')]);}
+ const rem=claim()-paid();const [d,c]=split(claim());
+ return ws('dashboard',`<div class="ph" style="gap:24px;padding-bottom:0"><p class="t-title">Good morning, Ruben</p><div class="rule" style="height:1px;background:var(--line)"></div></div>
+<div class="dtop"><div class="card dp yc"><div class="yc-top"><p class="t-sub">Your claim</p><div class="yc-fig"><div class="money"><span class="d fig-xl">${fr(paid())}</span></div><p class="muted">of ${fm(claim())} claimed</p></div></div>
+<div class="pbar"><i style="width:${Math.min(100,paid()/claim()*100).toFixed(1)}%"></i></div>
+<div class="yc-split"><div><p class="t-cap muted">Paid</p><p>${fm(paid())}</p></div><div class="r"><p class="t-cap muted">Still to come</p><p>${fm(Math.max(0,rem))}</p></div></div>
+<div class="yc-split yc-rows"><div><p class="t-cap muted">Lost income</p><p>${fm(LOST)}</p></div><div class="r"><p class="t-cap muted">Costs</p><p>${fm(costs())}</p></div></div></div>
+</div>
+<div class="card" style="padding:24px 28px;gap:16px"><p class="t-sub">Lost income</p>${chart()}<div class="legend"><div class="it"><span class="sw-line"></span><span class="t-cap">Your sales</span></div><div class="it"><span class="sw-fill"></span><span class="t-cap">Sales you missed</span></div></div></div>
+<div class="card" style="padding:24px 28px;gap:8px"><p class="t-sub">Key dates</p><div class="scroll">${keyDates()}</div></div>`)};
+const KD=()=>[
+ {lb:'Incident',d:[2],date:'Nov 2',mean:'Burst pipe in the back room',link:'View claim details',go:'details',tag:'Nov 2'},
+ {lb:'Closed',bar:[3,23],date:'Nov 3 to Nov 23',mean:'Closed 21 days',link:'View lost income',go:'lost-income',tag:'21 days'},
+ {lb:'Payments',d:[20,27],date:'Nov 20 and Nov 27',mean:`${S.payments.length} ${S.payments.length===1?'payment':'advances'} from Coastal Mutual, ${fm(paid())}`,link:'View payments',go:'payments',tagX:X0=>X0(20)-82,tag:`${S.payments.length} ${S.payments.length===1?'payment':'advances'}`},
+ {lb:'Insurer answer',d:[31],date:'Due Dec 1',mean:S.requestSent?'You sent your October bank statement':'Jordan is waiting on your October bank statement',link:'Open request',go:'requests',tag:'Dec 1',done:S.requestSent},
+ {lb:'Proof of loss',d:[53],date:'Due Dec 23',mean:'Last day to send your claim package',link:'Open claim package',go:'package',tag:'Dec 23',left:1}];
+const keyDates=()=>{const X=d=>202.3+(d-1)*14.49,pc=x=>(x/1032*100).toFixed(2)+'%',TODAY=29,RH=44,rows=KD();
+ const col=d=>d<TODAY?'var(--ink2)':'var(--act)';
+ const lab=(x,t,s,c='')=>`<span class="t-cap" style="position:absolute;left:${pc(x)};top:${t}px;white-space:nowrap;${c}">${s}</span>`;
+ const H=rows.length*RH;
+ let out=`<div class="tlx t-cap muted">${lab(186.76,4,'Nov 1')}${lab(386.16,4,'Nov 15')}${lab(621.55,4,'Dec 1')}</div><div class="timeline" style="height:${H+30}px">`;
+ out+=[1,15,31].map(d=>`<i style="position:absolute;left:${pc(X(d))};top:0;height:${H}px;width:1px;background:var(--line)"></i>`).join('');
+ rows.forEach((r,k)=>{const t=k*RH,on=S.kd===k;let m='',ax;
+  if(r.bar){const a=X(r.bar[0])-6,b=X(r.bar[1])+6;ax=a;m=`<i style="position:absolute;left:${pc(a)};width:${pc(b-a)};top:16px;height:12px;background:${col(r.bar[1])}"></i>${lab(b+8,13,r.tag)}`}
+  else{ax=X(r.d[0])-6;m=r.d.map(d=>`<i style="position:absolute;left:${pc(X(d)-6)};top:16px;width:12px;height:12px;background:${col(d)}"></i>`).join('');const last=X(r.d[r.d.length-1]);m+=r.tagX?lab(r.tagX(X),13,r.tag):r.left?lab(last-54,13,r.tag):lab(last+12,13,r.tag)}
+  const up=k>=2,right=ax>620;
+  const card=on?`<div class="kd-card" role="dialog" aria-label="${r.lb}" style="${right?`right:${(100-parseFloat(pc(ax+12))).toFixed(2)}%`:`left:${pc(ax)}`};${up?'bottom:38px':'top:38px'}"><p class="t-cap muted">${r.date}</p><p>${esc(r.mean)}</p><button class="link blue" data-go="${r.go}">${r.link}</button></div>`:'';
+  out+=`<div class="kd-row ${on?'on':''}" style="top:${t}px;height:${RH}px" data-a="kd" data-k="${k}" tabindex="0" role="button" aria-expanded="${on}"><p class="muted" style="position:absolute;left:0;top:11px">${r.lb}</p>${m}<div style="position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--line)"></div>${card}</div>`});
+ out+=`<i style="position:absolute;left:${pc(X(TODAY))};top:0;height:${H}px;width:1.5px;background:var(--act);pointer-events:none;z-index:2"></i>${lab(X(TODAY)-17,H+6,'Today','color:var(--act)')}</div>`;
+ return out};
+
+V['lost-income']=()=>{const Q=[['Did you keep buying ingredients?','Ingredients'],['Did you keep paying card fees?','Card fees'],['Did you keep paying rent?','Rent','$6,500.00 a month'],['Did you keep paying your staff?','Staff wages','$9,400.00 a month']];
+ const done=S.costAns.length>=4,q=Q[S.costQ];
+ const said=()=>{const g={};S.costAns.forEach((a,i)=>(g[a]=g[a]||[]).push(Q[i][1]));return Object.entries(g).map(([a,ks])=>`${ks.join(' and ').replace(/^(.)/,c=>c)}: ${a.toLowerCase()}`).join('. ')};
+ return ws('lost-income',`${ph('Lost income',null,btn('Download worksheet','data-a="dl"'))}
+<div class="card"><p class="t-label">Lost while you were closed</p><p class="fig-xl">${fm(LOST)}</p><p style="max-width:760px">The blue area is what you would normally have sold while closed, minus what you did sell.</p>${chart()}
+<div class="legend big"><div class="it"><div><span class="sw-line"></span></div><div><p>Your sales</p><p class="t-cap muted" style="max-width:240px">What you actually took in each day.</p></div></div><div class="it"><div><span class="sw-fill"></span></div><div><p>Sales you missed</p><p class="t-cap muted" style="max-width:380px">What you would normally have sold, from the same days last year plus 7.8% growth, minus what you did sell.</p></div></div></div></div>
+<div class="card">${done?`<p class="t-label">Costs while you were closed</p><p class="t-head">All 4 answered</p><p class="t-cap muted">${said()}</p><div><button class="link" data-a="costRedo">Change answers</button></div>`:`<p class="t-label">Costs while you were closed, ${S.costQ+1} of 4</p><p class="t-head">${q[0]}</p>${q[2]?`<p class="muted">${q[2]}</p>`:''}<div style="display:flex;gap:12px;flex-wrap:wrap">${btn('Kept paying','data-a="cost" data-v="Kept paying"',0,'w160')}${btn('Stopped','data-a="cost" data-v="Stopped"',0,'w160')}</div>${S.costAns.length?`<p class="t-cap muted">${said()}</p>`:''}`}</div>`)};
+
+V.costs=()=>{const list=S.tab==='review'?S.receipts.filter(r=>!r.ok):S.receipts;let sel=S.receipts.find(r=>r.id===S.sel);if(!sel||!list.includes(sel)){sel=list[0];S.sel=sel?.id}
+ const n=toReview(),idx=sel?S.receipts.filter(r=>!r.ok).indexOf(sel):-1,next=S.receipts.filter(r=>!r.ok&&r!==sel)[0];
+ return ws('costs',`${ph('Costs and receipts')}<div class="split" style="margin-top:-8px"><div style="display:flex;flex-direction:column;gap:16px">
+${S.fromPkg?`<div class="notice"><p>You opened this from your claim package.</p><button class="link blue" data-a="backPkg">Back to claim package</button></div>`:''}
+<div class="tabs"><button class="tab ${S.tab==='review'?'on':''}" data-a="tab" data-v="review">To review <span class="cnt">${n}</span></button><button class="tab ${S.tab==='all'?'on':''}" data-a="tab" data-v="all">All receipts <span class="cnt">${S.receipts.length}</span></button></div>
+${list.length?`<div class="tbl"><div class="tr h"><span class="c1" style="color:inherit">Date</span><span class="c2">Description</span><span class="c3">Amount</span></div>${list.map(r=>`<div class="tr ${r===sel?'on':''}" data-a="pick" data-id="${r.id}" tabindex="0"><span class="c1">${r.date}</span><span class="c2">${r.amt==null?'receipt-0412, total not read':esc(r.desc)}</span><span class="c3">${r.amt==null?'Add total':fm(r.amt)}</span></div>`).join('')}</div>`:`<div class="panel" style="padding:24px;display:flex;flex-direction:column;gap:8px"><p class="t-sub">All receipts confirmed</p><p class="muted">Every cost is matched to your policy and ready for the claim package.</p><div style="margin-top:8px">${btn(S.fromPkg?'Back to claim package':'Open claim package','data-a="backPkg"',1)}</div></div>`}
+<div class="total" style="padding:0 4px"><p class="t-cap muted">Costs so far</p><p class="t-sub">${fm(costs())}</p></div></div>
+${sel?`<div class="callout"><div style="display:flex;flex-direction:column;gap:8px"><p class="t-cap muted">${sel.ok?'Confirmed receipt':`Receipt ${idx+1} of ${n} to review`}</p><p class="t-head">${sel.amt==null?'receipt-0412':esc(sel.desc)}</p>${sel.amt==null?'':money(sel.amt,'m')}</div>
+${sel.amt==null?`<div style="display:flex;gap:12px;align-items:flex-end"><div class="field" style="flex:1"><label for="ct">Total on receipt-0412</label><div class="inp"><span>$</span><input id="ct" inputmode="decimal"></div></div>${btn('Save','data-a="ctSave"')}</div>`:''}
+<div class="facts"><div class="r"><span class="muted">Date</span><span>${sel.full}</span></div><div class="r"><span class="muted">Category</span><span>${sel.cat}</span></div><div class="r"><span class="muted">Receipt</span><button class="link blue" data-a="viewFile" data-f="${sel.file}">${sel.file}</button></div></div>
+<div style="border-top:1px solid var(--line);padding-top:20px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><p class="t-sub">${sel.ok?'Policy match':'Suggested match'}</p>${sel.ok?pill('ok','Confirmed'):pill('info','Not confirmed yet')}</div><p>${sel.match}</p><p class="muted">${sel.why}</p></div>
+<div class="grow"></div>
+${sel.ok?'':`<div style="border-top:1px solid var(--line);padding-top:20px;display:flex;flex-direction:column;gap:12px">${sel.amt==null?'<p class="t-cap muted">Add the total first, then confirm the match.</p>':btn('Confirm match','data-a="confirmMatch" style="width:100%"',1)}<p class="t-cap muted">${next?`Next up: ${next.amt==null?'receipt-0412':esc(next.desc)}`:'This is the last one to review.'}</p></div>`}</div>`:''}</div>`)};
+
+V.payments=()=>{const p=paid(),rem=claim()-p,pp=Math.round(p/claim()*100);
+ return ws('payments',`${ph('Payments',S.payments.length,btn('Export','data-a="dl"'))}
+<div class="card" style="gap:12px"><p class="t-label">Estimated remaining on your claim</p><p class="fig-xl">${fm(rem)}</p><p class="muted" style="max-width:760px">Your claim of ${fm(claim())} minus ${fm(p)} already paid, before the $1,000 deductible. This becomes an approved amount once Coastal Mutual decides.</p>
+<div class="panel" style="padding:24px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><p class="t-sub">Paid ${fm(p)}</p><p class="muted">Remaining ${fm(rem)}</p></div><div class="track"><i style="flex:${pp};background:var(--act)"></i><i style="flex:${100-pp};background:var(--sel);border:1px solid var(--act)"></i></div></div>
+<div>${btn('Add a payment','data-a="openPay" data-b="payments"',1)}</div></div>
+<div class="panel ptab"><div class="r h"><span class="c1">Date</span><span class="c2">From</span><span class="c3">What it was for</span><span class="c4">Amount</span></div>${S.payments.map(x=>`<div class="r"><span class="c1">${esc(x.date)}</span><span class="c2">${esc(x.from)}</span><span class="c3">${esc(x.what)}</span><span class="c4">${fm(x.amt)}</span></div>`).join('')}</div>`)};
+V['add-payment']=()=>V[base]();
+
+V.requests=()=>ws('requests',`${ph('Insurer requests',2)}<p>${S.requestSent?'Both answered.':'1 of 2 answered. The open one is due Dec 1.'}</p>
+${S.requestSent?'':`<div class="panel req"><div class="hd"><div class="tx"><p class="t-sub">Can you send the October bank statement for your business account?</p><p class="t-cap muted">Asked by Jordan Patel on Nov 26. Shows your normal weekly sales before the loss.</p></div>${pill('warn','Waiting on you')}</div>
+<div class="bd"><div class="field"><label for="ans">Your answer</label><textarea class="inp" id="ans">${esc(S.answer)}</textarea></div>${S.attach.map(f=>`<div class="filerow" style="padding-left:12px;padding-right:12px"><span class="thumb"></span><span class="tx">${esc(f)}</span>${pill('ok','Attached')}</div>`).join('')}
+<div style="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap">${btn('Attach a file','data-a="attach"')}${btn('Send answer','data-a="sendAns"',1)}</div></div></div>`}
+<p class="t-sub">Answered</p>
+${S.requestSent?reqDone('Can you send the October bank statement for your business account?','Asked by Jordan Patel on Nov 26. Shows your normal weekly sales before the loss.',esc(S.answer),'Sent Nov 29, with '+S.attach.length+' file'+(S.attach.length===1?'':'s')):''}
+${reqDone('What were your normal opening hours before the closure?','Asked by Jordan Patel on Nov 26. Needed to check your expected sales.','We are open 7 am to 5 pm, seven days a week. Our hours have not changed since 2023.','Sent Nov 27')}`);
+const reqDone=(q,m,a,s)=>`<div class="panel req"><div class="hd"><div class="tx"><p class="t-sub">${q}</p><p class="t-cap muted">${m}</p></div>${pill('ok','Answered')}</div><div class="bd"><div class="given"><p>${a}</p><p class="t-cap muted">${s}</p></div></div></div>`;
+
+const PK={Insurer:'Insurance company','Policy number':'Policy number','Interruption limit':'Business interruption limit',Deductible:'Deductible'};
+const DSEC=[['Your business','business'],['Insurer and policy','policy'],['Your adjuster','adjuster'],['What happened','what']];
+const dRows=k=>k==='policy'?Object.entries(PK).map(([l,pk])=>[l,S.policy[pk]]):Object.entries(S.det[k]);
+V.details=()=>{const D=S.det;
+ return ws('details',`${ph('Claim details')}
+<div class="panel facts3"><div><p class="t-cap muted">Claim number</p><p class="t-sub">CM-2026-118473</p><button class="link" data-a="copy" data-v="CM-2026-118473">Copy</button></div><div><p class="t-cap muted">Your adjuster</p><p class="t-sub">${esc(D.adjuster.Name)}, ${esc(S.policy['Insurance company'].replace(/ Insurance$/,''))}</p><button class="link" data-a="copy" data-v="${esc(D.adjuster.Email)}">Copy email</button></div><div><p class="t-cap muted">Closed</p><p class="t-sub">${esc(D.what.Closed)}, 21 days</p></div></div>
+<div class="grid2">${DSEC.map(([t,k])=>`<div class="sec"><div class="hd"><p class="t-sub">${t}</p><button class="link" data-a="dOpen" data-k="${k}">Edit</button></div><div class="bd">${dRows(k).map(([l,v])=>`<div class="r"><span class="muted">${l}</span><span style="text-align:right;overflow-wrap:anywhere">${esc(v)}</span></div>`).join('')}</div></div>`).join('')}</div>`)};
+
+V.package=()=>{const n=toReview(),fixes=[];if(!S.requestSent)fixes.push(['Send your answer to Jordan','About your October bank statement. Due Dec 1.',btn('Open request','data-go="requests"',1,'w184')]);if(n)fixes.push([`Review ${n} receipt${n>1?'s':''}`,'Confirm the policy match on each one.',btn('Review receipts','data-a="toCosts"',1,'w184')]);
+ const ready=!fixes.length;
+ return ws('package',`${ph('Claim package',null,btn('Download draft PDF','data-a="dl"'))}
+${ready?'':`<div style="display:flex;flex-direction:column;gap:16px"><p class="t-head">${fixes.length} thing${fixes.length>1?'s':''} to fix before sending</p><div class="todo blue">${fixes.map((f,i)=>`<div class="it"><span class="num">${i+1}</span><span class="tx"><span class="t-sub">${f[0]}</span><span class="muted">${f[1]}</span></span>${f[2]}</div>`).join('')}</div></div>`}
+<div style="display:flex;flex-direction:column;gap:16px"><p class="t-head">In the package</p><div class="pkg">
+${box(IC.receipts,'Costs and receipts',n?pill('warn',`${n} to review`):pill('ok','Ready'),money(costs(),'s'),n?`${S.receipts.length} receipts, ${n} still to review.`:`${S.receipts.length} receipts, all confirmed by you.`,`<button class="link blue" data-a="toCosts">${n?`Review ${n} receipt${n>1?'s':''}`:'View receipts'}</button>`)}
+${box(IC.lost,'Lost income',pill('ok','Ready'),money(LOST,'s'),'21 days closed, Nov 3 to 23.','<button class="link blue" data-go="lost-income">Review lost income</button>')}
+${box(IC.payments,'Payments received',pill('ok','Ready'),money(paid(),'s'),`${S.payments.length} ${S.payments.length===1?'payment':'advances'}, not taken off the total.`,'<button class="link blue" data-go="payments">Review payments</button>')}
+${box(IC.details,'Business and policy',pill('ok','Ready'),'<p style="font-weight:300;font-size:34px;line-height:36px;letter-spacing:-.8px">$50,000</p>','Interruption limit, $1,000 deductible.','<button class="link blue" data-go="details">Edit policy details</button>')}
+</div></div>
+<div class="final"><div style="display:flex;flex-direction:column;gap:16px"><p>Total being claimed</p>${money(claim())}<div class="rows"><div class="r"><span>Costs and receipts</span><span>${fm(costs())}</span></div><div class="r"><span>Lost income</span><span>${fm(LOST)}</span></div></div></div>
+<div style="display:flex;flex-direction:column;gap:16px"><p class="t-head">Sends to Coastal Mutual</p><div class="rows"><div class="r"><span>Adjuster</span><span>Jordan Patel</span></div><div class="r"><span>Claim number</span><span>CM-2026-118473</span></div><div class="r"><span>Policy</span><span>CMB-4471902</span></div><div class="r"><span>Includes</span><span>6 sections, ${S.receipts.length} receipts</span></div></div>
+${ready?`<p>Everything is ready to send.</p><div>${btn('Review and send','data-go="confirm-send"')}</div>`:`<p>You can send once the ${fixes.length===1?'fix is':fixes.length+' fixes are'} done.</p>`}</div></div>`)};
+const box=(ic,t,p,m,d,l)=>`<div class="bx"><div class="top">${ic}<p class="t-sub">${t}</p>${p}</div>${m}<p class="muted">${d}</p>${l}</div>`;
+V['confirm-send']=()=>V.package();
+V.sent=()=>ws('sent',`${ph('Claim sent')}<div class="sentcard"><div class="tx"><p class="t-title">Sent to Coastal Mutual</p><p style="max-width:520px">Jordan Patel gets your claim package by email today, Nov 29. We tell you when they confirm they received it. If nothing arrives, we remind you to follow up on Dec 13.</p><div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">${btn('See where your claim is','data-go="tracking"',1)}<button class="link" data-a="dl">Download</button></div></div><div class="art">${ROS}</div></div>`);
+V.tracking=()=>ws('tracking',`${ph('Where your claim is',null,btn('Download','data-a="dl"'))}
+<div class="card" style="gap:24px"><div style="display:flex;flex-direction:column;gap:8px"><p class="muted">Now</p><p class="t-head">Waiting for Coastal Mutual to confirm they have your claim</p><p class="muted">Sent Nov 29 to Jordan Patel. If you hear nothing by Dec 13, we’ll remind you to follow up.</p></div>
+<div class="prog">${[['Sent','var(--act)',1],['Received','var(--sel)',1],['Under review','',0],['Decision','',0],['Paid','',0]].map(([l,c,on])=>`<div><i style="${c?'background:'+c:''}"></i><p class="${on?'':'muted'}">${l}</p></div>`).join('')}</div></div>
+<div style="display:flex;flex-direction:column;gap:16px"><p class="t-head">Add to your claim</p><div class="todo">
+<div class="it"><span class="tx"><span class="t-sub">A late receipt or statement</span><span class="muted">${S.followups.length?`Sent ${S.followups.map(esc).join(', ')} to Jordan as a follow-up.`:'Sent to Jordan as a follow-up.'}</span></span>${btn('Add document','data-a="followup"',0,'w184')}</div>
+<div class="it"><span class="tx"><span class="t-sub">A payment from Coastal Mutual</span><span class="muted">Keeps what is still owed accurate.</span></span>${btn('Record payment','data-a="openPay" data-b="tracking"',0,'w184')}</div></div></div>`);
+
+/* overlays */
+const overlay=()=>{
+ if(route==='add-payment'){const after=claim()-paid()-12500;return `<div class="glass" data-a="closePay"></div><div class="sheet" role="dialog" aria-label="Add a payment"><div class="hd"><div style="display:flex;flex-direction:column;gap:4px"><p class="t-sub">Add a payment</p><p class="t-cap muted">Anything your insurer paid you for this claim</p></div><button class="x" data-a="closePay" aria-label="Close">${IC.close}</button></div>
+<div class="bd">${dateF('Date paid','Nov 29, 2026 (today)','ap-d')}<div class="field"><label for="ap-a">Amount</label><div class="inp r"><span>$</span><input id="ap-a" inputmode="decimal" value="12,500.00"></div></div>${selF('What it was for (optional)','Lost income',['Lost income','Advance','Repairs','Replacement stock','Other'],'ap-w')}
+<button class="upload" data-a="file"><span>Add the cheque or deposit slip</span><span class="t-cap muted">Optional, but it helps if anything is disputed</span></button>
+<div class="preview"><p class="t-cap muted">Estimated remaining after this payment</p><p class="fig" id="ap-p">${fm(after)}</p></div></div>
+<div class="ft">${btn('Cancel','data-a="closePay"')}${btn('Add payment','data-a="savePay"',1)}</div></div>`}
+ if(route==='confirm-send')return `<div class="glass" data-go="package"></div><div class="dialog" role="dialog" aria-label="Send your claim"><div class="hd"><p class="t-sub">Send your claim</p><p class="t-cap muted">Coastal Mutual usually confirms receipt by email. If nothing arrives, we remind you to follow up on Dec 13.</p></div>
+<div class="bd"><div class="r"><span class="muted">To</span><span>Jordan Patel, Coastal Mutual</span></div><div class="r"><span class="muted">Claim</span><span style="text-align:right">CM-2026-118473, policy CMB-4471902</span></div><div class="r" style="border-bottom:0"><span class="muted">Total claim</span><span>${fm(claim())}</span></div>
+<div style="padding:12px 0 20px"><button class="link" data-go="package">Preview the package</button></div>
+<div style="border-top:1px solid var(--line);padding:16px 0 12px;display:flex;flex-direction:column;gap:6px">${chk(S.confirm,'I confirm these details are true','data-a="conf"')}${S.confirmErr&&!S.confirm?'<p class="err">Tick the box to confirm before you send.</p>':''}</div></div>
+<div class="ft">${btn('Cancel','data-go="package"',0,'w160')}${btn('Send claim','data-a="send"',1,'w160')}</div></div>`;
+ if(route==='details'&&S.dEdit){const k=S.dEdit,t=DSEC.find(x=>x[1]===k)[0];return `<div class="glass" data-a="dClose"></div><div class="sheet" role="dialog" aria-label="Edit ${t.toLowerCase()}"><div class="hd"><p class="t-sub">${t}</p><button class="x" data-a="dClose" aria-label="Close">${IC.close}</button></div>
+<div class="bd">${dRows(k).map(([l,v],i)=>inp(l,v,'de'+i)).join('')}</div>
+<div class="ft">${btn('Cancel','data-a="dClose"',0,'w160')}${btn('Save','data-a="dSave"',1,'w160')}</div></div>`}
+ return ''};
+
+const jump=()=>`<div class="jump">${jumpOpen?`<div class="list2">${SCREENS.map(([g,xs])=>`<p>${g}</p>${xs.map(([k,l])=>`<button class="${k===route?'on':''}" data-a="jumpTo" data-v="${k}">${l}</button>`).join('')}`).join('')}<p style="border-top:1px solid var(--line);margin-top:8px"></p><button data-a="reset">Reset the demo</button></div>`:''}${notesOpen?notes():''}<div class="btns"><button data-a="notes" aria-expanded="${notesOpen}">Motion notes</button><button data-a="jump" aria-expanded="${jumpOpen}">All screens</button></div></div>`;
+
+const render=()=>{if(route==='confirm-send'&&(!S.requestSent||toReview()))S.confirmErr=false;
+ if(route==='add-payment'&&!['payments','tracking'].includes(base))base='payments';
+ const prev=lastR;lastR=route;const pg=r=>r==='add-payment'?base:r==='confirm-send'?'package':r;
+ const newPage=pg(route)!==pg(prev),newOv=(isOv(route)&&prev!==route)||(S.dEdit&&!lastD);lastD=S.dEdit;
+ document.documentElement.classList.toggle('mo',MO);
+ if(newPage)chartT0=performance.now();
+ $('#app').innerHTML=V[route]();$('#ov').innerHTML=overlay()+jump();drawCharts();
+ if(MO&&newOv)document.querySelectorAll('#ov .glass,#ov .sheet,#ov .dialog').forEach(e=>e.classList.add('m-in'));
+ if(MO&&newPage&&prev!==null)enter(pg(prev),pg(route));
+ const ap=$('#ap-a');if(ap)ap.addEventListener('input',()=>{const v=parseFloat(ap.value.replace(/[^0-9.]/g,''))||0;$('#ap-p').textContent=fm(claim()-paid()-v)})};
+
+
+const enter=(from,to)=>{
+ const si=STEPS.indexOf(to),fi=STEPS.indexOf(from);
+ if(si>=0){const dir=fi>=0&&fi>si?'m-back':fi>=0||from==='check-email'?'m-fwd':'m-rise';document.querySelectorAll('#app .setup .col>:not(.steps)').forEach(e=>e.classList.add(dir));
+  if(fi>=0&&si>fi&&!S.returnTo)$('#app .bars i:nth-child('+(si+1)+')')?.classList.add('grow');return}
+ const m=$('#app .main')||$('#app .formcol');if(m)m.classList.add('m-rise');
+ if(to==='dashboard'||to==='lost-income')document.querySelectorAll('#app .money .d').forEach(countUp);$('#app .pbar')?.classList.add('grow')};
+const countUp=el=>{const end=parseFloat(el.textContent.replace(/[^0-9.]/g,''));if(!end)return;const t0=performance.now(),D=600;
+ const f=t=>{if(!el.isConnected)return;const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent='$'+Math.round(end*e).toLocaleString('en-US');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+const NOTES=[
+ ['Screen change','200 ms','The main column fades in and rises 8 px. The sidebar never moves, so your place in the product stays put.',['dashboard','lost-income','costs','payments','requests','details','package','sent','tracking','create','sign-in','check-email']],
+ ['Setup steps','220 ms','Continue slides the next question in from the right, Back slides it in from the left, and the next progress bar fills. You can feel which way you are going without reading a step count.',STEPS],
+ ['Hover and press','120 ms','Buttons and sidebar rows change colour only. No lift, no scale, no shadow, so square edges stay crisp and nothing jumps under the cursor.',ALL],
+ ['Glass backdrop','240 ms in, 160 ms out','The frosted layer fades in as a whole instead of the blur growing. It stays smooth on older laptops, and the page behind stays readable so you never lose your place.',['add-payment','confirm-send','details']],
+ ['Side panel and dialog','280 ms in, 160 ms out','Add a payment and the edit panels on Claim details slide in from the right edge. Send your claim rises 8 px as it fades in. Leaving is quicker than arriving, so closing feels instant.',['add-payment','confirm-send','details']],
+ ['Lost income chart','900 ms, then 400 ms','Your sales line draws from Oct 13 to Dec 22, then the missed sales fill fades in. The gap appears last, so the loss reads as something taken from you that you can claim back. It runs once per visit, never on hover.',['dashboard','lost-income']],
+ ['Key figures','600 ms','On the dashboard, the amount paid counts up and the progress bar fills once when you arrive. Figures you type, like the payment preview, change instantly.',['dashboard','lost-income']],
+ ['Claim sent','900 ms','The rings fade in slowly behind the message. Quiet relief, no confetti: this is money someone needs, not a game.',['sent']],
+ ['Messages','200 ms in, 160 ms out','Confirmations rise from the bottom, then leave on their own after a few seconds.',ALL],
+ ['Reduced motion','Instant','If the device asks for less motion, every change is instant. Turn motion off above to compare.',ALL]];
+const notes=()=>`<div class="notes" role="dialog" aria-label="Motion notes"><div class="nh"><p class="t-sub">Motion proposal</p><p class="muted">Motion should feel calm and certain, like a steady person handling the claim for you. One ease curve everywhere, short durations, nothing bounces or celebrates money.</p><div class="nc">${chk(MO,'Motion on','data-a="moToggle"')}<button class="link" data-a="replay">Replay this screen</button></div></div>${NOTES.map(([t,d,b,on])=>`<div class="n ${on.includes(route)?'here':''}"><div class="nt"><p>${t}</p><p class="t-cap muted">${d}</p></div><p class="muted">${b}</p>${on.includes(route)&&on!==ALL?'<p class="t-cap muted">On this screen</p>':''}</div>`).join('')}</div>`;
+const closeSheet=cb=>{const done=()=>{S.dEdit=null;render();cb&&cb()};const els=document.querySelectorAll('#ov .glass,#ov .sheet');if(!MO||!els.length){done();return}els.forEach(e=>{e.classList.remove('m-in');e.classList.add('m-out')});setTimeout(done,160)};
+/* actions */
+let pickFile=null;
+$('#file').addEventListener('change',e=>{const f=[...e.target.files].map(f=>f.name);e.target.value='';if(f.length&&pickFile)pickFile(f)});
+const choose=cb=>{pickFile=cb;$('#file').click()};
+const num=id=>parseFloat(($('#'+id)?.value||'').replace(/[^0-9.]/g,''));
+const A={
+ acct:()=>{S.acct=!S.acct;render()},
+ kd:e=>{const k=+e.dataset.k;S.kd=S.kd===k?null:k;render()},
+ dOpen:e=>{S.dEdit=e.dataset.k;render();$('#de0')?.focus()},
+ dClose:()=>closeSheet(),
+ dSave:()=>{const k=S.dEdit,rows=dRows(k);rows.forEach(([l],i)=>{const v=$('#de'+i).value.trim();if(!v)return;if(k==='policy')S.policy[PK[l]]=v;else S.det[k][l]=v});closeSheet(()=>toast('Saved'))},
+ notes:()=>{notesOpen=!notesOpen;jumpOpen=false;render()},
+ moToggle:()=>{MO=!MO;render()},
+ replay:()=>{lastR='__';render()},
+ resend:()=>toast('We sent a new link to ruben@rubensstore.com'),
+ file:()=>choose(f=>toast(`Added ${f.join(', ')}`)),
+ pEdit:e=>{S.edit=e.dataset.k;render();$('#pe')?.focus()},
+ pSave:()=>{S.policy[S.edit]=$('#pe').value;S.edit=null;render()},
+ pCancel:()=>{S.edit=null;render()},
+ closed:e=>{S.closedYes=e.dataset.v==='1';render()},
+ still:()=>{S.stillClosed=!S.stillClosed;render()},
+ paid:e=>{S.paidYes=e.dataset.v==='1';render()},
+ rmPay:e=>{const p=S.payments.splice(+e.dataset.i,1)[0];render();toast(`Removed ${p.setup}`)},
+ addPay:()=>{const a=num('np-a');if(!a){toast('Add an amount first');return}S.payments.push({date:$('#np-d').value||'Nov 29',from:'Coastal Mutual Insurance',what:$('#np-w').value||'Payment',setup:$('#np-w').value||'Payment',amt:a});render()},
+ r4save:()=>{const a=num('r4');if(!a){toast('Type the total first');return}S.receipts[3].amt=a;S.receipts[3].desc='Cleanup supplies';S.receipts[3].cat='Cleanup';render()},
+ ctSave:()=>{const a=num('ct');if(!a){toast('Type the total first');return}S.receipts[3].amt=a;S.receipts[3].desc='Cleanup supplies';S.receipts[3].cat='Cleanup';render()},
+ editFrom:e=>{S.returnTo=e.dataset.back;go(e.dataset.to)},
+ saveReturn:()=>{const r=S.returnTo;S.returnTo=null;go(r)},
+ cancelReturn:()=>{const r=S.returnTo;S.returnTo=null;go(r)},
+ toCosts:()=>{S.fromPkg=route==='package';S.tab='review';go('costs')},
+ backPkg:()=>{S.fromPkg=false;go('package')},
+ tab:e=>{S.tab=e.dataset.v;render()},
+ pick:e=>{S.sel=+e.dataset.id;render()},
+ confirmMatch:()=>{const r=S.receipts.find(r=>r.id===S.sel);r.ok=true;const nx=S.receipts.find(x=>!x.ok);S.sel=nx?nx.id:r.id;render()},
+ viewFile:e=>toast(`${e.dataset.f} opens here in the real product`),
+ cost:e=>{S.costAns[S.costQ]=e.dataset.v;S.costQ=Math.min(3,S.costQ+1);render()},
+ costRedo:()=>{S.costAns=[];S.costQ=0;render()},
+ dl:()=>toast('Downloads are turned off in this preview'),
+ openPay:e=>{base=e.dataset.b;go('add-payment')},
+ closePay:()=>go(base),
+ savePay:()=>{const a=num('ap-a');if(!a){toast('Add an amount first');return}const w=$('#ap-w').value;S.payments.push({date:'Nov 29',from:'Coastal Mutual Insurance',what:w,setup:w,amt:a});go(base);toast(`Added ${fm(a)} from Coastal Mutual`)},
+ attach:()=>choose(f=>{S.answer=$('#ans').value;S.attach.push(...f);render()}),
+ sendAns:()=>{S.answer=$('#ans').value;S.requestSent=true;render();toast('Your answer went to Jordan Patel')},
+ copy:e=>{navigator.clipboard?.writeText(e.dataset.v).then(()=>toast('Copied '+e.dataset.v),()=>toast('Copied '+e.dataset.v))},
+ conf:()=>{S.confirm=!S.confirm;render()},
+ send:()=>{if(!S.confirm){S.confirmErr=true;render();return}S.sent=true;go('sent')},
+ followup:()=>choose(f=>{S.followups.push(...f);render();toast('Sent to Jordan as a follow-up')}),
+ jump:()=>{jumpOpen=!jumpOpen;notesOpen=false;render()},
+ jumpTo:e=>{jumpOpen=false;const v=e.dataset.v;if(v==='add-payment')base='payments';if(v==='confirm-send'){S.requestSent=true;S.receipts.forEach(r=>{if(r.amt==null){r.amt=0}r.ok=true});S.receipts[3].amt=S.receipts[3].amt||0}if(['sent','tracking'].includes(v))S.sent=true;go(v)},
+ reset:()=>{S=init();jumpOpen=false;base='payments';go('create')}
+};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'),a=e.target.closest('[data-a]');
+ if(S.kd!=null&&!e.target.closest('.kd-card')&&!(a&&a.dataset.a==='kd')){S.kd=null;if(!g&&!a){render();return}}
+ if(e.target.closest('.kd-card')&&!g)return;
+ if(S.acct&&!e.target.closest('.acctw')){S.acct=false;if(!g&&!a){render();return}}
+ if(a&&(!g||a.contains(g)===false&&g.contains(a))){A[a.dataset.a]?.(a);return}
+ if(g){S.acct=false;const to=g.dataset.go;if(to==='package'&&S.sent&&g.closest('.nav'))return go('tracking');go(to)}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-a],[data-go]')&&!/BUTTON|INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();e.target.click()}if(e.key==='Escape'){if(S.kd!=null){S.kd=null;render();return}if(S.acct){S.acct=false;render();$('.acct')?.focus();return}if(S.dEdit){closeSheet();return}if(route==='add-payment')go(base);else if(route==='confirm-send')go('package');else if(jumpOpen){jumpOpen=false;render()}}});
+fromHash();
+}
+</script>
+
+</body></html>

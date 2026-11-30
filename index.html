@@ -1,10 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-CA">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Intuition - business insurance claims</title>
+    <meta name="description" content="Get your business claim filed, tracked and paid." />
+    <link rel="preload" href="/fonts/TWKLausanne-300.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/TWKLausanne-400.woff2" as="font" type="font/woff2" crossorigin />
+    <title>Intuition</title>
+    <script>
+      // Theme before first paint: saved choice, else follow the OS (live until the user picks one).
+      (function () {
+        var mq = matchMedia('(prefers-color-scheme: dark)');
+        var set = function () {
+          var saved = localStorage.getItem('intuition-theme');
+          document.documentElement.dataset.theme = saved || (mq.matches ? 'dark' : 'light');
+        };
+        set();
+        mq.addEventListener('change', set);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,112 +1,141 @@
-// Core data types for Intuition. Money is always stored as integer cents.
+// The claim, as one record. Money is integer cents; dates are YYYY-MM-DD strings (UTC).
 
-export type CostCategory = 'repairs' | 'stock_equipment' | 'extra_expense';
-
-export const CATEGORY_LABELS: Record<CostCategory, string> = {
-  repairs: 'Repairs',
-  stock_equipment: 'Damaged stock and equipment',
-  extra_expense: 'Extra costs to keep operating',
-};
-
-export interface Confidence {
-  vendor?: number;
-  date?: number;
-  amount?: number;
-}
-
-export interface CostItem {
-  id: string;
-  vendor: string;
-  date: string; // YYYY-MM-DD
-  amountCents: number;
-  category: CostCategory;
-  confirmed: boolean;
-  note?: string;
-  fileId?: string;
-  fileName?: string;
-  fileType?: string;
-  fileHash?: string;
-  aiStatus?: 'reading' | 'done' | 'failed' | 'manual';
-  confidence?: Confidence;
-}
-
-export interface SalesRecord {
-  date: string; // YYYY-MM-DD, one row per day
-  amountCents: number;
-}
-
-export interface StoppedCost {
-  id: string;
+export interface Owner {
   name: string;
-  monthlyCents: number;
-  stopped: boolean; // true = this cost did not happen while closed
+  email: string;
 }
 
-export type PaymentType = 'advance' | 'partial' | 'final' | 'held_back';
+export interface Business {
+  name: string;
+  type: string;
+  hours: string;
+  address: string;
+  phone: string;
+}
 
-export const PAYMENT_LABELS: Record<PaymentType, string> = {
-  advance: 'Advance',
-  partial: 'Partial payment',
-  final: 'Final payment',
-  held_back: 'Held back by insurer',
-};
+export interface Policy {
+  insurer: string;
+  number: string;
+  deductibleCents: number | null;
+  interruptionLimitCents: number | null;
+  propertyLimitCents: number | null;
+  proofOfLossDue: string;
+  /** The uploaded policy file, if any, and what we read from it. */
+  file: string | null;
+  pagesRead: number | null;
+  /** Where each field came from, by field key, for example "Page 3". */
+  sources: Partial<Record<PolicyField, string>>;
+}
+
+export type PolicyField = 'insurer' | 'number' | 'deductibleCents' | 'interruptionLimitCents' | 'propertyLimitCents' | 'proofOfLossDue';
+
+export interface Incident {
+  cause: string;
+  dateOfLoss: string;
+  description: string;
+  closed: boolean;
+  closedFrom: string;
+  reopened: string;
+  stillClosed: boolean;
+  photos: string[];
+}
+
+export interface Receipt {
+  id: string;
+  date: string;
+  description: string;
+  /** null when the total could not be read. Counts as 0 until the owner types it. */
+  amountCents: number | null;
+  file: string;
+  /** Set when the file itself is stored in IndexedDB. */
+  fileId?: string;
+  category: string;
+  policyMatch: string;
+  why: string;
+  confirmed: boolean;
+}
 
 export interface Payment {
   id: string;
-  type: PaymentType;
-  amountCents: number;
   date: string;
-  note?: string;
-  fileId?: string;
-  fileName?: string;
+  from: string;
+  forWhat: string;
+  amountCents: number;
+  proof?: string;
+}
+
+export interface SalesDay {
+  date: string;
+  actualCents: number;
+  /** What the owner would normally have sold. Only on days inside the loss window. */
+  usualCents?: number;
+}
+
+/** One day of an imported sales history. */
+export interface SalesRecord {
+  date: string;
+  amountCents: number;
+}
+
+export interface Sales {
+  file: string;
+  daysImported: number;
+  range: string;
+  /** Measured year-over-year growth, for example 0.078. */
+  growth: number;
+  normalWeekCents: number;
+  daily: SalesDay[];
 }
 
 export interface InsurerRequest {
   id: string;
-  description: string;
-  dueDate: string;
-  done: boolean;
+  question: string;
+  askedBy: string;
+  askedOn: string;
+  why: string;
+  due: string | null;
+  status: 'open' | 'answered';
+  answer: string;
+  attachments: string[];
+  sentOn: string | null;
 }
 
-export const LOSS_CAUSES: Record<string, string> = {
-  water: 'Water or burst pipe',
-  fire: 'Fire or smoke',
-  storm: 'Storm, wind or hail',
-  flood: 'Flood',
-  theft: 'Theft or vandalism',
-  power: 'Power outage or equipment breakdown',
-  other: 'Something else',
-};
+export type CostAnswer = 'Kept paying' | 'Stopped';
+
+export interface CostQuestion {
+  q: string;
+  key: string;
+  detail?: string;
+}
+
+export type TrackingStage = 'sent' | 'received' | 'review' | 'decision' | 'paid';
 
 export interface Claim {
-  businessName: string;
-  ownerName: string;
-  industry: string;
-  insurer: string;
-  policyNumber: string;
+  version: 2;
+  owner: Owner;
+  business: Business;
+  policy: Policy;
   claimNumber: string;
-  adjusterName: string;
-  adjusterEmail: string;
-  adjusterPhone: string;
-  deductibleCents: number | null;
-  propertyLimitCents: number | null; // property damage limit, as the owner entered it
-  biLimitCents: number | null; // business interruption (lost income) limit
-  proofOfLossDays: number | null; // from the policy; null = the usual 30
-  cause: string; // key of LOSS_CAUSES, or ''
-  description: string;
-  lossDate: string;
-  closedFrom: string;
-  closedTo: string;
-  costs: CostItem[];
-  sales: SalesRecord[];
-  stoppedCosts: StoppedCost[];
-  growthOverride: number | null; // e.g. 0.05 = +5%
-  growthNote: string;
+  adjuster: { name: string; email: string };
+  incident: Incident;
+  receipts: Receipt[];
+  /** Answer to "Has your insurer paid you anything yet?" */
+  paidYet: boolean;
   payments: Payment[];
+  sales: Sales | null;
+  /** The four "costs while you were closed" questions and the answers so far, index aligned. */
+  costQuestions: CostQuestion[];
+  costAnswers: CostAnswer[];
   requests: InsurerRequest[];
-  createdAt: string;
-  packageDownloadedAt?: string;
-  /** Guided setup step while the owner is onboarding; undefined once they reach the dashboard. */
-  onboarding?: number;
-  isDemo?: boolean;
+  /** Setup step (0 to 6) while setup is unfinished, null once the workspace is open. */
+  setupStep: number | null;
+  sentOn: string | null;
+  stage: TrackingStage;
+  followUps: string[];
+  /** Fixed "today" for the demo so its story always reads the same. */
+  demoToday?: string;
 }
+
+export const BUSINESS_TYPES = ['Grocery store', 'Cafe', 'Restaurant', 'Retail shop', 'Salon', 'Other'];
+export const LOSS_CAUSES = ['Water, burst pipe', 'Fire', 'Storm', 'Break-in', 'Power outage', 'Other'];
+export const PAYMENT_PURPOSES = ['Advance', 'Lost income', 'Repairs', 'Replacement stock', 'Other'];

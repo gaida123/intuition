@@ -1,0 +1,153 @@
+/* Intuition design tokens
+   Source: Intuition Design System Figma (variables) and the clickable prototype.
+   Fonts: TWK Lausanne is licensed. Load it from your own private asset path.
+   Never commit the .otf files to a public repo or serve them from a public CDN. */
+
+@font-face { font-family: "TWK Lausanne"; font-weight: 300; font-style: normal; font-display: swap; src: url("/fonts/TWKLausanne-300.woff2") format("woff2"), url("/fonts/TWKLausanne-300.otf") format("opentype"); }
+@font-face { font-family: "TWK Lausanne"; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/TWKLausanne-400.woff2") format("woff2"), url("/fonts/TWKLausanne-400.otf") format("opentype"); }
+
+:root {
+  color-scheme: light;
+
+  /* Brand palette (the only 7 colours a viewer should notice) */
+  --palette-ink: #20201e;
+  --palette-near-black: #080808;
+  --palette-off-white: #f2f2ee;
+  --palette-white: #ffffff;
+  --palette-graphite: #3d4142;
+  --palette-silver: #a7acaf;
+  --palette-mist: #d8e8ec;
+  --palette-deep-blue: #214352;
+
+  /* Role tokens */
+  --surface-canvas: #f2f2ee;     /* page background */
+  --surface-panel: #ffffff;      /* cards, tables, sidebar, sheets */
+  --surface-selected: #d8e8ec;   /* active nav row, selected option, selected table row */
+  --surface-hover: #f7f7f4;      /* secondary button hover */
+  --surface-row-hover: #fafaf8;  /* table row and upload hover */
+
+  --text-primary: #20201e;
+  --text-secondary: #56564f;
+  --text-inverse: #ffffff;
+  --text-error: #8a2c1d;
+
+  --stroke-subtle: #dadad2;      /* panel borders, dividers, table rules */
+  --stroke-control: #82827a;     /* input, secondary button, checkbox borders */
+  --focus-ring: #146381;
+
+  --action-primary: #214352;
+  --action-primary-hover: #1a3642;
+  --action-on-primary: #ffffff;
+
+  --chart-highlight: #214352;    /* missed sales fill, closed bar, Today line */
+  --chart-context: #3d4142;      /* timeline markers */
+  --chart-grid: rgba(167, 172, 175, 0.48); /* silver at 48%, 0.5px */
+
+  /* Status tones (only inside pills and the receipts badge) */
+  --status-ok-bg: #e1ece3;      --status-ok-fg: #28533d;
+  --status-warning-bg: #f6e8ca; --status-warning-fg: #654711;
+  --status-info-bg: #d8e8ec;    --status-info-fg: #214352;
+
+  /* Glass backdrop for every popup */
+  --glass-fill: rgba(242, 242, 238, 0.5);
+  --glass-blur: 24px;
+
+  /* Shape: square everywhere */
+  --radius-control: 0;
+  --radius-panel: 0;
+  --radius-pill: 0;
+
+  /* Spacing scale (px) */
+  --space-4: 4px;  --space-6: 6px;  --space-8: 8px;  --space-12: 12px;
+  --space-16: 16px; --space-20: 20px; --space-24: 24px; --space-28: 28px;
+  --space-32: 32px; --space-40: 40px; --space-48: 48px; --space-64: 64px;
+
+  /* Sizes */
+  --size-control: 44px;          /* buttons and inputs */
+  --size-nav-row: 36px;
+  --size-table-row: 48px;
+  --size-table-head: 36px;
+  --size-icon: 16px;
+  --sidebar-width: 248px;
+  --sheet-width: 480px;
+  --dialog-width: 480px;
+  --setup-column: 880px;
+  --auth-column: 440px;
+  --auth-art-width: 640px;
+
+  /* Type */
+  --font-sans: "TWK Lausanne", system-ui, sans-serif;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --dur-hover: 120ms;
+  --dur-screen: 200ms;
+  --dur-step: 220ms;
+  --dur-glass-in: 240ms;
+  --dur-sheet-in: 280ms;
+  --dur-out: 160ms;
+  --dur-count: 600ms;
+  --dur-chart-line: 900ms;
+  --dur-chart-fill: 400ms;
+}
+
+/* Dark theme: colours from the Figma "Dark mode / Main flow" frames.
+   index.html sets data-theme before first paint (saved choice, else the OS setting). */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --surface-canvas: #080808;
+  --surface-panel: #20201e;
+  --surface-selected: #142f3b;
+  --surface-hover: #2a2a27;      /* not in Figma: one step above panel */
+  --surface-row-hover: #262624;  /* not in Figma: half step above panel */
+
+  --text-primary: #f2f2ee;
+  --text-secondary: #a7acaf;
+  --text-inverse: #20201e;
+  --text-error: #f0a596;         /* not in Figma: light red, AA on panel and canvas */
+
+  --stroke-subtle: #3d4142;
+  --stroke-control: #a7acaf;
+  --focus-ring: #7fb6cc;         /* not in Figma: light tint of the light-mode ring */
+
+  --action-primary: #f2f2ee;
+  --action-primary-hover: #d8d8d2; /* not in Figma */
+  --action-on-primary: #080808;
+
+  --chart-highlight: #d8e8ec;
+  --chart-context: #a7acaf;      /* not in Figma: silver */
+  --chart-grid: rgba(167, 172, 175, 0.24);
+
+  --status-ok-bg: #28533d;      --status-ok-fg: #e1ece3;
+  --status-warning-bg: #654711; --status-warning-fg: #f6e8ca;
+  --status-info-bg: #142f3b;    --status-info-fg: #d8e8ec;
+
+  --glass-fill: rgba(8, 8, 8, 0.5);
+}
+
+*, *::before, *::after { box-sizing: border-box; border-radius: 0; }
+
+body {
+  margin: 0;
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+  font: 400 15px/22px var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Type scale. Only two weights exist: 300 and 400. */
+.t-title    { font-weight: 300; font-size: 40px; line-height: 44px; letter-spacing: -1.2px; }
+.t-head     { font-weight: 400; font-size: 26px; line-height: 32px; letter-spacing: -0.4px; }
+.t-sub      { font-weight: 400; font-size: 18px; line-height: 24px; letter-spacing: -0.15px; }
+.t-body     { font-weight: 400; font-size: 15px; line-height: 22px; }
+.t-label    { font-weight: 400; font-size: 14px; line-height: 20px; }
+.t-cap      { font-weight: 400; font-size: 12px; line-height: 17px; }
+.fig-xl     { font-weight: 300; font-size: 56px; line-height: 60px; letter-spacing: -2px; white-space: nowrap; }
+.fig        { font-weight: 300; font-size: 32px; line-height: 36px; letter-spacing: -0.8px; white-space: nowrap; }
+.fig-cents  { font-weight: 300; font-size: 20px; line-height: 24px; letter-spacing: -0.4px; color: var(--text-secondary); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

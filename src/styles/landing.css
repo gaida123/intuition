@@ -1,0 +1,130 @@
+/* Landing page. Role tokens only, so dark mode applies without changes here.
+   The base rules are the calm static page (also what reduced motion gets). Pinning and scroll-driven states
+   live in the prefers-reduced-motion: no-preference block at the end. */
+
+.ld { position: relative; color: var(--text-primary); }
+.ld > :not(.ld-field) { position: relative; z-index: 1; }
+.ld-field { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; pointer-events: none; }
+
+.ld-nav {
+  position: fixed !important; top: 0; left: 0; right: 0; z-index: 15 !important; display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 40px; pointer-events: none;
+}
+.ld-nav .link, .ld-nav .theme-tg { pointer-events: auto; }
+.ld-navr { display: flex; align-items: center; gap: 16px; }
+
+.ld-xl { font-weight: 300; font-size: 96px; line-height: 96px; letter-spacing: -1.92px; }
+.ld-l { font-weight: 300; font-size: 56px; line-height: 62px; letter-spacing: -1.4px; }
+.ld-m { font-weight: 300; font-size: 32px; line-height: 38px; letter-spacing: -0.6px; }
+
+.ld-acts { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+.ld-acts.c { justify-content: center; }
+.ld-in > * { animation: ldRise 1100ms var(--ease) both; }
+.ld-in > :nth-child(2) { animation-delay: 180ms; }
+@keyframes ldRise { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* Hero and the dashboard preview */
+.ld-s12 .ld-stick { max-width: 1280px; margin: 0 auto; padding: 22vh 40px 96px; display: flex; flex-direction: column; gap: 48px; }
+.ld-h1 { max-width: 760px; display: flex; flex-direction: column; gap: 24px; }
+.ld-shot { position: relative; width: min(1040px, 100%); aspect-ratio: 1280 / 800; background: var(--surface-canvas); border: 1px solid var(--stroke-subtle); overflow: hidden; pointer-events: none; }
+
+/* Scaled product screens */
+.ld-frame { position: absolute; inset: 0; }
+.ld-frame .inner { width: 1280px; height: 800px; transform-origin: 0 0; background: var(--surface-canvas); color: var(--text-primary); overflow: hidden; }
+.ld-frame .ws { min-height: 0; height: 100%; }
+.ld-frame .sidebar { height: 100%; position: relative; }
+.ld-frame .main { overflow: hidden; }
+.ld-chart { height: 256px; }
+.ld-pkg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ld-pkg .bx { padding: 20px; gap: 4px; }
+.ld-scr .filerow, .ld-scr .bx, .ld-scr .todo .it { transition: opacity 500ms var(--ease), transform 500ms var(--ease); }
+.ld-scr textarea { caret-color: transparent; }
+
+/* Tickers and hours */
+.ld-s3 { padding-top: 120px; }
+.ld-tick { overflow: hidden; white-space: nowrap; padding: 20px 0; }
+.ld-tick .tr { display: inline-flex; will-change: transform; }
+.ld-tick .set { display: inline-flex; gap: 96px; padding-right: 96px; }
+.ld-tick span { font-size: 32px; line-height: 40px; font-weight: 300; letter-spacing: -0.6px; color: var(--text-secondary); }
+.ld-tick b { font-weight: 300; color: var(--text-primary); }
+.ld-hrs { max-width: 1280px; margin: 0 auto; padding: 120px 40px 160px; }
+.ld-hrs p { font-weight: 300; font-size: 72px; line-height: 78px; letter-spacing: -2px; }
+
+/* How it works */
+.ld-s4 .ld-stick { max-width: 1360px; margin: 0 auto; padding: 96px 40px 40px; display: flex; flex-direction: column; gap: 32px; }
+.ld-s4 .cols { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 48px; }
+.ld-steps { position: relative; padding-left: 24px; align-self: start; }
+.ld-steps ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
+.ld-steps .rail { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--stroke-subtle); }
+.ld-steps .rail i { display: block; width: 100%; height: 100%; background: var(--text-primary); transition: height 500ms var(--ease); }
+.ld-steps li { display: flex; flex-direction: column; gap: 6px; transition: color 400ms var(--ease); }
+.ld-steps .h { display: flex; gap: 12px; font-size: 18px; line-height: 24px; }
+.ld-steps .d { font-size: 15px; line-height: 22px; color: var(--text-secondary); transition: max-height 500ms var(--ease), opacity 400ms; overflow: hidden; }
+.ld-scr { position: relative; border: 1px solid var(--stroke-subtle); background: var(--surface-canvas); overflow: hidden; align-self: start; width: 100%; aspect-ratio: 1280 / 800; }
+.ld-scr .pn { position: absolute; inset: 0; opacity: 0; transition: opacity 600ms var(--ease); pointer-events: none; }
+.ld-scr .pn.on { opacity: 1; }
+.ld-cur { position: absolute; left: 0; top: 0; z-index: 3; opacity: 0; pointer-events: none; transition: transform 600ms var(--ease), opacity 300ms; }
+.ld-cur svg { display: block; transition: transform 150ms var(--ease); }
+.ld-cur path { fill: var(--surface-panel); stroke: var(--text-primary); stroke-width: 1; }
+.ld-cur.tap svg { animation: ldTap 300ms var(--ease); }
+@keyframes ldTap { 40% { transform: scale(0.8); } }
+
+/* Statement */
+.ld-s5 .ld-stick { display: grid; place-items: center; padding: 120px 0; }
+.ld-s5 p { font-weight: 300; font-size: 72px; line-height: 78px; letter-spacing: -2px; text-align: center; max-width: 1100px; padding: 0 24px; }
+.ld-s5 span { transition: color 300ms linear; }
+
+/* Lost income */
+.ld-s6 { padding: 140px 40px; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+.ld-s6 .top { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; flex-wrap: wrap; }
+.ld-s6 .tot { font-weight: 300; font-size: 56px; line-height: 60px; letter-spacing: -1.6px; font-variant-numeric: tabular-nums; }
+
+/* Start your claim */
+.ld-s7 { min-height: 100vh; display: flex; flex-direction: column; }
+.ld-s7 .in { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; padding: 120px 16px; }
+.ld-foot { display: flex; justify-content: space-between; align-items: center; padding: 24px 40px; border-top: 1px solid var(--stroke-subtle); background: var(--surface-canvas); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ld-s12 { height: 300vh; }
+  .ld-s4 { height: 400vh; }
+  .ld-s5 { height: 200vh; }
+  .ld-pin .ld-stick { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .ld-s12 .ld-stick { max-width: none; padding: 0; display: block; }
+  .ld-h1 { position: absolute; left: 40px; bottom: 14vh; max-width: 680px; transition: opacity 200ms linear; }
+  .ld-s2h { position: absolute; left: 0; right: 0; top: 12vh; text-align: center; padding: 0 16px; opacity: 0; }
+  .ld-shot { position: absolute; left: 50%; top: 22vh; width: min(1040px, 86vw); transform-origin: 50% 0; opacity: 0; }
+  .ld-s5 .ld-stick { padding: 0; }
+  .ld-steps li { color: var(--stroke-control); }
+  .ld-steps li .d { max-height: 0; opacity: 0; }
+  .ld-steps li.on { color: var(--text-primary); }
+  .ld-steps li.on .d { max-height: 90px; opacity: 1; }
+  .ld-steps .rail i { height: 25%; }
+  .ld-s5 span { color: var(--stroke-subtle); }
+  .ld-s5 span.on { color: var(--text-primary); }
+}
+
+@media (max-width: 860px) {
+  .ld-nav { padding: 12px 16px; }
+  .ld-xl { font-size: 52px; line-height: 54px; letter-spacing: -1px; }
+  .ld-l, .ld-hrs p, .ld-s5 p { font-size: 36px; line-height: 42px; letter-spacing: -1px; }
+  .ld-m { font-size: 24px; line-height: 30px; }
+  .ld-s12 .ld-stick { padding: 120px 16px 72px; }
+  .ld-tick span { font-size: 22px; line-height: 30px; }
+  .ld-tick .set { gap: 48px; padding-right: 48px; }
+  .ld-hrs { padding: 72px 16px 96px; }
+  .ld-s4 .ld-stick { padding: 72px 16px 16px; gap: 16px; }
+  .ld-s4 .cols { grid-template-columns: 1fr; gap: 20px; }
+  .ld-steps ol { gap: 10px; }
+  .ld-scr, .ld-shot { aspect-ratio: 3 / 4; }
+  .ld-scr { max-height: 52vh; width: auto; }
+  .ld-pkg { grid-template-columns: 1fr 1fr; }
+  .ld-frame .sidebar { height: auto; }
+  .ld-s6 { padding: 96px 16px; }
+  .ld-s6 .tot { font-size: 40px; line-height: 44px; }
+  .ld-foot { padding: 20px 16px; }
+}
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+  .ld-h1 { left: 16px; right: 16px; bottom: 10vh; }
+  .ld-shot { top: 24vh; width: 86vw; }
+  .ld-s12 .ld-stick { padding: 0; }
+}

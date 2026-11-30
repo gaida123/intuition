@@ -1,12 +1,8 @@
-# Intuition — MVP prototype
+# Intuition
 
-Intuition helps small businesses build, track and get paid on an insurance claim after their premises are damaged, including the income they lose while closed.
+Intuition helps a small business owner file, track and get paid on a business interruption claim after their premises are damaged, including the income they lost while closed. You own your data, and Intuition works for you, not the insurer.
 
-The app is one guided workflow:
-
-1. **Guided setup** (7 steps): business → insurer and policy (upload the policy and AI fills in insurer, policy number, deductible, limits and proof-of-loss window) → what happened → receipts (AI-read) → sales CSV and costs that stopped → payments and insurer requests → review.
-2. **Claim dashboard**: every number, deadline and contact in one place, plus a ranked **action plan** (proof-of-loss deadline, overdue insurer requests, receipts to review, costs without receipts, possible duplicates, held-back money, payments gone quiet, limits exceeded, missing details) and a readiness score.
-3. **Claim package**: one PDF for the adjuster and a follow-up email draft.
+This repo is the claims MVP built from the design handoff in [`handoff/`](handoff/): `PRD.md` (what it does), `DESIGN.md` (the build spec), the Figma screen exports and the design tokens. The demo is **Ruben’s Store**, a grocery store in Vancouver with a burst pipe.
 
 ## Run it
 
@@ -17,95 +13,55 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 and click **Open Maya's Cafe demo** (walks through every setup step with her details filled in), or **Start my claim**.
+Open http://localhost:5173. Create account is prefilled with Ruben’s details: click **Email me a link**, then **Open email** (it stands in for the magic link). Type a different email to start an empty claim instead. To start over, open http://localhost:5173/#/reset.
 
-`npm run dev` starts two things together: the React app (Vite, port 5173) and a small Express API (port 8787) that reads receipts with AI.
+### Fonts
+
+The app uses TWK Lausanne, a licensed font. It is **not** in this repo and must never be committed (the repo is public). Put `TWKLausanne-300.woff2` and `TWKLausanne-400.woff2` in `public/fonts/`; that folder is gitignored. Without them the app falls back to the system font.
 
 ### Turn on AI reading (optional)
 
-1. Copy `.env.example` to `.env`.
-2. Add your Anthropic API key: `ANTHROPIC_API_KEY=sk-ant-...`
-3. Restart `npm run dev`. The sidebar shows **AI reading: on**.
+1. Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`.
+2. Restart `npm run dev`.
 
-Without a key everything still works; you just type receipt details by hand. The key stays on the server and never reaches the browser.
+With a key, uploaded receipts and policies are read automatically. Without one, everything still works and the owner types the details. The key stays on the server.
+
+## 2-minute demo
+
+1. **Create account → Check your email → Open email.** Lands on setup step 1.
+2. **Setup, 7 steps.** Every field is filled from the demo. Review shows $38,684.50 claimed so far. Click **Open my workspace**.
+3. **Dashboard.** $16,000 of $38,684.50 claimed, the lost income chart (hover it), and Key dates (click a row).
+4. **Claim package.** Two things block sending. Open the request and send the answer, then review the 3 receipts (type a total for receipt-0412). Every total updates as you go.
+5. **Review and send.** Tick the box and send. Tracking shows where the claim is. Record a payment and watch the dashboard change.
 
 ## Try the sample files
 
-`sample-data/` has files for testing the upload flows:
-
 | File | Where to use it |
 | --- | --- |
-| `receipts/*.png` | Costs and receipts → upload (AI fills in vendor, date, amount) |
-| `mayas-cafe-daily-sales.csv` | Lost income → Import sales CSV |
-| `insurer-letter.png` | Payments → Read an insurer letter (needs AI on) |
-| any policy PDF or photo | Setup step 2 → Upload policy (needs AI on) |
+| `sample-data/rubens-store-daily-sales.csv` | Setup step 5 or Lost income, for a new claim (757 days of fictional sales) |
+| `sample-data/receipts/*.png` | Setup step 4, Add your receipts |
 
-All sample businesses and amounts are fictional.
-
-## 90-second demo script
-
-1. **Start:** click Open Maya's Cafe demo. The stepper shows the whole workflow.
-2. **Policy and loss (steps 2-3):** insurer, adjuster, deductible, limits and what happened are already filled in. Point at "Upload policy".
-3. **Receipts (step 4):** upload `sample-data/receipts/restoration-invoice.png`, show AI filling the row, then confirm.
-4. **Sales (step 5):** the lost-income worksheet: last year's sales × growth − actual sales − costs that stopped.
-5. **Review (step 7):** one screen summarising the claim, then **Open my dashboard**.
-6. **Dashboard:** the action plan ("Proof of loss due in 4 days", "$800 held back"...), readiness score, where the money is, key dates, adjuster contact. Click an action to jump straight to the fix.
-7. **Package:** download the PDF and copy the follow-up email.
+All businesses and amounts are fictional.
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | App + API with hot reload |
-| `npm test` | Unit tests for the money math, the action-plan rules, and a render check of every screen |
-| `npm run build` | Type-check and build for production into `dist/` |
+| `npm run dev` | App on :5173 and the AI API on :8787 |
+| `npm test` | Money math against the spec's figures, the sales import, and a render check of every screen |
+| `npm run build` | Type-check and production build into `dist/` |
+| `npm run lint` | oxlint |
 
 ## How it's built
 
 | Part | Choice |
 | --- | --- |
-| App | React 19 + TypeScript + Vite |
-| AI reading | `server/index.ts` → Claude Messages API, structured JSON, user confirms every field |
-| Money math | `src/lib/lostIncome.ts`, `src/lib/claimTotals.ts`, plain TypeScript, integer cents, unit tested |
-| Action plan | `src/lib/insights.ts`, plain rules (no AI) so every suggestion can be explained, unit tested |
-| CSV import | PapaParse, auto-detects date and sales columns (Square, Lightspeed, Toast, spreadsheets) |
-| PDF | pdf-lib, built in the browser, receipts attached in order |
-| Storage (prototype) | Claim in `localStorage`, files in IndexedDB, all in the user's browser |
-| Storage (next) | Supabase: `supabase/schema.sql` has the tables and row-level security ready |
+| App | React 19, TypeScript, Vite. Hash routes such as `#/dashboard` |
+| Styles | Hand-written CSS on the handoff tokens (`src/styles/tokens.css`, `src/styles/app.css`) |
+| Numbers | `src/lib/totals.ts` is the only place totals are computed, in integer cents |
+| Demo | `src/data/rubens-store.json` (the handoff's `demo-data.json`), turned into a claim by `src/lib/demo.ts` |
+| Lost income | `src/lib/sales.ts`: same days last year times measured growth, minus actual sales |
+| PDF | pdf-lib in the browser, loaded only when someone downloads |
+| Storage | Claim in `localStorage`, files in IndexedDB, all in the browser (prototype) |
 
-### Project layout
-
-```
-server/index.ts          AI reading API (Express)
-src/App.tsx              Layout and navigation
-src/components/          Screens: Setup (landing), Wizard (guided setup), Home (dashboard), Costs, LostIncome, Payments, Package, ClaimDetails
-src/lib/insights.ts      Action plan and readiness score
-src/lib/lostIncome.ts    Lost-income worksheet (the core calculation)
-src/lib/claimTotals.ts   Totals, outstanding, proof-of-loss deadline
-src/lib/pdf.ts           Claim package PDF
-src/lib/store.ts         Claim state (swap this for Supabase)
-src/lib/demoData.ts      Maya's Cafe demo data
-supabase/schema.sql      Database schema for the next step
-sample-data/             Receipts, sales CSV and insurer letter for testing
-```
-
-## The lost-income method
-
-```
-Expected sales  = sales in the same weekdays last year × (1 + growth rate)
-Growth rate     = avg daily sales in the 90 days before the loss ÷ same days a year earlier − 1
-Lost income     = expected sales − actual sales while closed − costs that stopped while closed
-```
-
-If there's less than a year of history, it uses the average of the 90 days before the loss instead. The owner can override the growth rate with a note. It's always labelled as an estimate; the policy wording and the adjuster decide the final amount.
-
-## Not in this prototype yet
-
-- Stripe checkout (planned: C$249 per claim, C$99 founding price)
-- Supabase login and cloud storage (schema is ready)
-- Broker dashboard
-- Coverage advice, sending emails, insurer or bank connections (deliberately out of scope)
-
-## Branding
-
-Colours are CSS variables at the top of `src/styles.css`. Swap `--brand` and friends for the colours in the Figma design.
+See [AGENTS.md](AGENTS.md) for how the code fits together and the rules it keeps.

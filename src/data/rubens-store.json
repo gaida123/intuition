@@ -1,0 +1,538 @@
+{
+ "business": {
+  "name": "Ruben’s Store",
+  "type": "Grocery store",
+  "hours": "7 am to 5 pm, 7 days",
+  "address": "1180 Commercial Drive, Vancouver",
+  "phone": "604 555 0188"
+ },
+ "owner": {
+  "name": "Ruben Chen",
+  "firstName": "Ruben",
+  "email": "ruben@rubensstore.com"
+ },
+ "insurer": {
+  "name": "Coastal Mutual Insurance",
+  "shortName": "Coastal Mutual"
+ },
+ "policy": {
+  "number": "CMB-4471902",
+  "deductible": 1000,
+  "businessInterruptionLimit": 50000,
+  "propertyDamageLimit": 250000,
+  "proofOfLossDue": "2026-12-23",
+  "file": "coastal-mutual-policy-2026.pdf",
+  "pagesRead": 14,
+  "detailsFound": 6,
+  "sources": {
+   "Insurance company": "Page 1",
+   "Policy number": "Page 1",
+   "Deductible": "Page 3",
+   "Business interruption limit": "Page 4",
+   "Property damage limit": "Page 4",
+   "Proof of loss due": "Page 9, 30 days after reopening"
+  }
+ },
+ "claim": {
+  "number": "CM-2026-118473",
+  "adjuster": {
+   "name": "Jordan Patel",
+   "email": "jordan.patel@coastalmutual.example"
+  }
+ },
+ "incident": {
+  "cause": "Water, burst pipe",
+  "dateOfLoss": "2026-11-02",
+  "closedFrom": "2026-11-03",
+  "reopened": "2026-11-23",
+  "daysClosed": 21,
+  "description": "A pipe burst in the back room overnight and flooded the floor. We closed the next morning."
+ },
+ "today": "2026-11-29",
+ "receipts": [
+  {
+   "id": 1,
+   "date": "2026-11-04",
+   "description": "Emergency plumber callout",
+   "amount": 1240.0,
+   "file": "plumber-invoice.pdf",
+   "category": "Repairs",
+   "policyMatch": "Policy section 4.2, property damage",
+   "why": "The plumber stopped the burst pipe, which section 4.2 covers.",
+   "confirmed": true
+  },
+  {
+   "id": 2,
+   "date": "2026-11-13",
+   "description": "Floor drying equipment rental",
+   "amount": 860.0,
+   "file": "drying-rental.jpg",
+   "category": "Equipment rental",
+   "policyMatch": "Policy section 4.2, property damage",
+   "why": "The rental dried the flooded floor after the burst pipe, which section 4.2 covers.",
+   "confirmed": false
+  },
+  {
+   "id": 3,
+   "date": "2026-11-14",
+   "description": "Replacement stock, dairy",
+   "amount": 412.5,
+   "file": "dairy-restock.pdf",
+   "category": "Replacement stock",
+   "policyMatch": "Policy section 3.1, spoiled stock",
+   "why": "The dairy spoiled while the store was closed, which section 3.1 covers.",
+   "confirmed": false
+  },
+  {
+   "id": 4,
+   "date": "2026-11-15",
+   "description": "receipt-0412",
+   "amount": null,
+   "file": "receipt-0412.jpg",
+   "category": "Not read yet",
+   "policyMatch": "Policy section 4.2, property damage",
+   "why": "Matched from the date and supplier. Add the total to confirm it.",
+   "confirmed": false,
+   "afterTotalEntered": {
+    "description": "Cleanup supplies",
+    "category": "Cleanup"
+   }
+  }
+ ],
+ "payments": [
+  {
+   "date": "2026-11-20",
+   "from": "Coastal Mutual Insurance",
+   "for": "Advance",
+   "amount": 10000
+  },
+  {
+   "date": "2026-11-27",
+   "from": "Coastal Mutual Insurance",
+   "for": "Second advance",
+   "amount": 6000
+  }
+ ],
+ "sales": {
+  "file": "square-sales-2024-2026.csv",
+  "daysImported": 757,
+  "range": "Nov 1, 2024 to Nov 27, 2026",
+  "normalWeek": 12057,
+  "growthVsLastYear": 0.078,
+  "lostIncome": 36172.0,
+  "note": "daily.usual minus daily.actual, summed over days that have usual, equals lostIncome exactly. Usual exists Nov 2 to Nov 28.",
+  "daily": [
+   {
+    "date": "2026-10-13",
+    "actual": 1722.05
+   },
+   {
+    "date": "2026-10-14",
+    "actual": 1532.63
+   },
+   {
+    "date": "2026-10-15",
+    "actual": 1627.34
+   },
+   {
+    "date": "2026-10-16",
+    "actual": 1605.2
+   },
+   {
+    "date": "2026-10-17",
+    "actual": 1782.32
+   },
+   {
+    "date": "2026-10-18",
+    "actual": 1954.53
+   },
+   {
+    "date": "2026-10-19",
+    "actual": 1786.01
+   },
+   {
+    "date": "2026-10-20",
+    "actual": 1747.88
+   },
+   {
+    "date": "2026-10-21",
+    "actual": 1617.5
+   },
+   {
+    "date": "2026-10-22",
+    "actual": 1484.66
+   },
+   {
+    "date": "2026-10-23",
+    "actual": 1713.44
+   },
+   {
+    "date": "2026-10-24",
+    "actual": 1788.47
+   },
+   {
+    "date": "2026-10-25",
+    "actual": 1845.06
+   },
+   {
+    "date": "2026-10-26",
+    "actual": 1927.47
+   },
+   {
+    "date": "2026-10-27",
+    "actual": 1664.24
+   },
+   {
+    "date": "2026-10-28",
+    "actual": 1579.37
+   },
+   {
+    "date": "2026-10-29",
+    "actual": 1613.81
+   },
+   {
+    "date": "2026-10-30",
+    "actual": 1580.6
+   },
+   {
+    "date": "2026-10-31",
+    "actual": 1842.6
+   },
+   {
+    "date": "2026-11-01",
+    "actual": 1911.48
+   },
+   {
+    "date": "2026-11-02",
+    "actual": 1784.78,
+    "usual": 1784.78
+   },
+   {
+    "date": "2026-11-03",
+    "actual": 33.25,
+    "usual": 1604.37
+   },
+   {
+    "date": "2026-11-04",
+    "actual": 11.11,
+    "usual": 1400.85
+   },
+   {
+    "date": "2026-11-05",
+    "actual": 36.94,
+    "usual": 1370.27
+   },
+   {
+    "date": "2026-11-06",
+    "actual": 1.27,
+    "usual": 1553.58
+   },
+   {
+    "date": "2026-11-07",
+    "actual": 36.94,
+    "usual": 1572.67
+   },
+   {
+    "date": "2026-11-08",
+    "actual": 7.42,
+    "usual": 1709.04
+   },
+   {
+    "date": "2026-11-09",
+    "actual": 34.48,
+    "usual": 1710.66
+   },
+   {
+    "date": "2026-11-10",
+    "actual": 17.26,
+    "usual": 1473.36
+   },
+   {
+    "date": "2026-11-11",
+    "actual": 30.79,
+    "usual": 1468.09
+   },
+   {
+    "date": "2026-11-12",
+    "actual": 24.64,
+    "usual": 1409.95
+   },
+   {
+    "date": "2026-11-13",
+    "actual": 23.41,
+    "usual": 1439.69
+   },
+   {
+    "date": "2026-11-14",
+    "actual": 30.79,
+    "usual": 1693.7
+   },
+   {
+    "date": "2026-11-15",
+    "actual": 16.03,
+    "usual": 1671.2
+   },
+   {
+    "date": "2026-11-16",
+    "actual": 34.48,
+    "usual": 1642.09
+   },
+   {
+    "date": "2026-11-17",
+    "actual": 7.42,
+    "usual": 1597.34
+   },
+   {
+    "date": "2026-11-18",
+    "actual": 36.94,
+    "usual": 1362.53
+   },
+   {
+    "date": "2026-11-19",
+    "actual": 2.5,
+    "usual": 1418.78
+   },
+   {
+    "date": "2026-11-20",
+    "actual": 35.71,
+    "usual": 1532.73
+   },
+   {
+    "date": "2026-11-21",
+    "actual": 12.34,
+    "usual": 1563.55
+   },
+   {
+    "date": "2026-11-22",
+    "actual": 33.25,
+    "usual": 1756.99
+   },
+   {
+    "date": "2026-11-23",
+    "actual": 20.95,
+    "usual": 1657.32
+   },
+   {
+    "date": "2026-11-24",
+    "actual": 28.33,
+    "usual": 1487.74
+   },
+   {
+    "date": "2026-11-25",
+    "actual": 413.32,
+    "usual": 1577.0
+   },
+   {
+    "date": "2026-11-26",
+    "actual": 756.49,
+    "usual": 1662.05
+   },
+   {
+    "date": "2026-11-27",
+    "actual": 1238.66,
+    "usual": 1761.17
+   },
+   {
+    "date": "2026-11-28",
+    "actual": 1875.81,
+    "usual": 1875.81
+   },
+   {
+    "date": "2026-11-29",
+    "actual": 1822.92
+   },
+   {
+    "date": "2026-11-30",
+    "actual": 1874.58
+   },
+   {
+    "date": "2026-12-01",
+    "actual": 1730.66
+   },
+   {
+    "date": "2026-12-02",
+    "actual": 1505.57
+   },
+   {
+    "date": "2026-12-03",
+    "actual": 1624.88
+   },
+   {
+    "date": "2026-12-04",
+    "actual": 1650.71
+   },
+   {
+    "date": "2026-12-05",
+    "actual": 1772.48
+   },
+   {
+    "date": "2026-12-06",
+    "actual": 1966.83
+   },
+   {
+    "date": "2026-12-07",
+    "actual": 1786.01
+   },
+   {
+    "date": "2026-12-08",
+    "actual": 1698.68
+   },
+   {
+    "date": "2026-12-09",
+    "actual": 1629.8
+   },
+   {
+    "date": "2026-12-10",
+    "actual": 1488.35
+   },
+   {
+    "date": "2026-12-11",
+    "actual": 1712.21
+   },
+   {
+    "date": "2026-12-12",
+    "actual": 1835.22
+   },
+   {
+    "date": "2026-12-13",
+    "actual": 1829.07
+   },
+   {
+    "date": "2026-12-14",
+    "actual": 1909.02
+   },
+   {
+    "date": "2026-12-15",
+    "actual": 1667.93
+   },
+   {
+    "date": "2026-12-16",
+    "actual": 1540.01
+   },
+   {
+    "date": "2026-12-17",
+    "actual": 1633.49
+   },
+   {
+    "date": "2026-12-18",
+    "actual": 1610.12
+   },
+   {
+    "date": "2026-12-19",
+    "actual": 1832.76
+   },
+   {
+    "date": "2026-12-20",
+    "actual": 1939.77
+   },
+   {
+    "date": "2026-12-21",
+    "actual": 1763.87
+   },
+   {
+    "date": "2026-12-22",
+    "actual": 1745.42
+   }
+  ]
+ },
+ "costQuestions": [
+  {
+   "q": "Did you keep buying ingredients?",
+   "key": "Ingredients"
+  },
+  {
+   "q": "Did you keep paying card fees?",
+   "key": "Card fees"
+  },
+  {
+   "q": "Did you keep paying rent?",
+   "key": "Rent",
+   "detail": "$6,500.00 a month"
+  },
+  {
+   "q": "Did you keep paying your staff?",
+   "key": "Staff wages",
+   "detail": "$9,400.00 a month"
+  }
+ ],
+ "insurerRequests": [
+  {
+   "question": "Can you send the October bank statement for your business account?",
+   "askedBy": "Jordan Patel",
+   "askedOn": "2026-11-26",
+   "why": "Shows your normal weekly sales before the loss.",
+   "due": "2026-12-01",
+   "status": "open",
+   "draftAnswer": "Attached the statement from our bank, covering Oct 1 to Oct 31.",
+   "attachments": [
+    "october-statement.pdf"
+   ]
+  },
+  {
+   "question": "What were your normal opening hours before the closure?",
+   "askedBy": "Jordan Patel",
+   "askedOn": "2026-11-26",
+   "why": "Needed to check your expected sales.",
+   "status": "answered",
+   "sentOn": "2026-11-27",
+   "answer": "We are open 7 am to 5 pm, seven days a week. Our hours have not changed since 2023."
+  }
+ ],
+ "derived": {
+  "costs": 2512.5,
+  "costsNote": "sum of receipt amounts; receipt-0412 counts as 0 until a total is entered",
+  "receiptsToReview": 3,
+  "totalClaimed": 38684.5,
+  "paid": 16000.0,
+  "estimatedRemaining": 22684.5,
+  "daysToProofOfLoss": 24,
+  "followUpReminder": "2026-12-13",
+  "costQuestionsLeft": 1
+ },
+ "costQuestionsAnswered": [
+  {
+   "key": "Ingredients",
+   "answer": "Stopped"
+  },
+  {
+   "key": "Card fees",
+   "answer": "Stopped"
+  },
+  {
+   "key": "Rent",
+   "answer": "Kept paying"
+  }
+ ],
+ "keyDates": [
+  {
+   "row": "Incident",
+   "dates": [
+    "2026-11-02"
+   ]
+  },
+  {
+   "row": "Closed",
+   "from": "2026-11-03",
+   "to": "2026-11-23"
+  },
+  {
+   "row": "Payments",
+   "dates": [
+    "2026-11-20",
+    "2026-11-27"
+   ]
+  },
+  {
+   "row": "Insurer answer",
+   "dates": [
+    "2026-12-01"
+   ]
+  },
+  {
+   "row": "Proof of loss",
+   "dates": [
+    "2026-12-23"
+   ]
+  }
+ ]
+}
