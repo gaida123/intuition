@@ -195,7 +195,7 @@ textarea.inp:focus { padding: 11px; }
 .nav a[aria-current='page'] { background: var(--surface-selected); color: var(--text-primary); }
 .nav a span { flex: 1; }
 .sb-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.sb-join-link { padding-bottom: 12px; }
+.sb-join-link { padding-bottom: 15px; }
 /* The one round element: the user asked for a circle toggle */
 .theme-tg {
   width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--stroke-subtle); background: var(--surface-panel); color: var(--text-primary);
