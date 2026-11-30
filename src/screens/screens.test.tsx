@@ -51,6 +51,10 @@ describe('screens', () => {
     expect(html(<Landing />, null)).toContain('href="#/join">Join the founding owners list</a>');
     expect(html(<Workspace active="dashboard" routeKey="dashboard">Demo</Workspace>)).toContain('href="#/join">Join the founding owners list</a>');
   });
+  it('removes the theme toggle from the landing page', () => {
+    const landing = html(<Landing />, null);
+    expect(landing).not.toContain('aria-label="Dark mode"');
+  });
 
   it.each(['policy', 'receipts', 'sales'] as const)('labels the %s upload step as a demo', (step) => {
     const notice = "Demo version: please don't upload real documents yet.";

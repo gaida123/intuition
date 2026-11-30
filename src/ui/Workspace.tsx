@@ -24,22 +24,6 @@ const THEMES = [
 ] as const;
 type ThemePreference = (typeof THEMES)[number]['value'];
 
-export function ThemeToggle() {
-  // index.html sets data-theme before first paint
-  const [dark, setDark] = useState(() => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark');
-  const toggle = () => {
-    const next = dark ? 'light' : 'dark';
-    localStorage.setItem(THEME_KEY, next);
-    document.documentElement.dataset.theme = next;
-    setDark(!dark);
-  };
-  return (
-    <button type="button" className="theme-tg" aria-label="Dark mode" aria-pressed={dark} onClick={toggle}>
-      <Icon name={dark ? 'sun' : 'moon'} />
-    </button>
-  );
-}
-
 function readThemePreference(): ThemePreference {
   try {
     const saved = localStorage.getItem(THEME_KEY);

@@ -7,7 +7,6 @@ import { money } from '../lib/format';
 import { navigate, prefersReducedMotion } from '../lib/router';
 import { Button, TextLink } from '../ui/controls';
 import { Logo } from '../ui/icons';
-import { ThemeToggle } from '../ui/Workspace';
 import { runDemo } from './landing/demos';
 import { Field, type Section } from './landing/field';
 import { ChartCard, DashboardPreview, PackagePreview, PaymentsPreview, ReceiptsPreview, TOTALS, WhatHappenedPreview } from './landing/Previews';
@@ -252,7 +251,6 @@ export function Landing() {
         <Logo />
         <div className="ld-navr">
           <TextLink onClick={() => navigate('sign-in')}>Sign in</TextLink>
-          <ThemeToggle />
         </div>
       </header>
 
