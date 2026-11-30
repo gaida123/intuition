@@ -10,9 +10,9 @@ app.use(express.json({ limit: '15mb' }));
 
 const PORT = Number(process.env.PORT ?? 8787);
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
-const API_KEY = process.env.ANTHROPIC_API_KEY ?? '';
-const MODEL = process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-5-5';
-const API_BASE = process.env.ANTHROPIC_BASE_URL ?? 'https://api.anthropic.com';
+const API_KEY = process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY || '';
+const MODEL = process.env.ANTHROPIC_MODEL ?? 'claude-haiku-4-5';
+const API_BASE = process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL || process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com';
 
 const CATEGORIES = ['repairs', 'stock_equipment', 'extra_expense'] as const;
 const PAYMENT_TYPES = ['advance', 'partial', 'final', 'held_back'] as const;
