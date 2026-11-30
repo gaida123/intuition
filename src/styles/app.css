@@ -132,9 +132,9 @@ textarea.inp:focus { padding: 11px; }
 
 /* Auth */
 .auth { display: flex; min-height: 100vh; }
-.auth .art { width: var(--auth-art-width); flex: none; background: var(--surface-selected); position: relative; overflow: hidden; }
+.auth .art { width: var(--auth-art-width); flex: none; background: #080808; position: relative; overflow: hidden; --chart-highlight: #d8e8ec; }
 .auth .art .rings { position: absolute; left: -330px; top: -80px; width: 880px; height: 880px; }
-.auth .art p { position: absolute; left: 64px; bottom: 96px; width: 440px; max-width: calc(100% - 96px); color: var(--action-primary); }
+.auth .art p { position: absolute; left: 64px; bottom: 96px; width: 440px; max-width: calc(100% - 96px); color: #f2f2ee; }
 .auth .side-form { flex: 1; display: flex; flex-direction: column; align-items: center; }
 .auth .top { align-self: stretch; padding: 24px 40px; }
 .auth .form { width: var(--auth-column); max-width: calc(100% - 32px); display: flex; flex-direction: column; gap: 24px; margin: auto 0; padding: 96px 0 80px; }
