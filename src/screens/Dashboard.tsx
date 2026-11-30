@@ -20,6 +20,7 @@ export function Dashboard() {
         <h1 className="t-title">{greeting()}{name ? `, ${name}` : ''}</h1>
         <hr className="rule" />
         <p className="t-sub">{stepLine(claim, totals)}</p>
+        <p className="muted">Demo version: please don't upload real documents yet.</p>
       </header>
 
       <TodoList claim={claim} totals={totals} />

@@ -129,6 +129,7 @@ export function Costs({ fromPackage }: { fromPackage: boolean }) {
               </div>
               <p>{sel.policyMatch}</p>
               <p className="muted">{sel.why}</p>
+              {sel.demoReading && <p className="t-cap muted">Demo reading</p>}
             </div>
             <div className="grow" />
             {!sel.confirmed && (
@@ -165,7 +166,7 @@ function ReceiptFile({ receipt }: { receipt: Receipt }) {
         if (!f) return;
         revoke = URL.createObjectURL(f.blob);
         setUrl({ src: revoke, type: f.type });
-      });
+      }).catch(() => setUrl(null));
     }
     return () => {
       if (revoke) URL.revokeObjectURL(revoke);

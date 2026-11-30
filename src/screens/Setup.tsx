@@ -86,6 +86,9 @@ export function Setup({ step, returnTo }: { step: Step; returnTo: string | null 
         <div className={`q ${anim}`} key={`q-${step}`}>
           <h1 className="t-title">{title}</h1>
           <p className="muted">{help}</p>
+          {['policy', 'receipts', 'sales'].includes(step) && (
+            <p className="muted">Demo version: please don't upload real documents yet.</p>
+          )}
         </div>
         <div className={`stack ${anim}`} style={{ gap: 32 }} key={`b-${step}`}>
           {step === 'business' && <BusinessStep />}
@@ -178,9 +181,12 @@ function PolicyStep() {
     toast(`Added ${f.name}`);
     update((c) => ({ ...c, policy: { ...c.policy, file: f.name, pagesRead: null } }));
     setReading(true);
-    const n = await readPolicyFile(f, claim, update);
-    setReading(false);
-    if (n === null) toast('We could not read it. Type the details below.');
+    try {
+      const n = await readPolicyFile(f, claim, update);
+      if (n === null) toast('Demo reading does not recognise this policy. Type the details below.');
+    } catch {
+      toast('Could not store the policy. Please try again.');
+    } finally { setReading(false); }
   };
 
   const save = (key: PolicyField, kind: 'text' | 'money' | 'date') => {
@@ -340,7 +346,7 @@ export function TotalFix({ receiptId, file, inline }: { receiptId: string; file:
 }
 
 function ReceiptsStep() {
-  const { claim, totals, update } = useClaim();
+  const { claim, totals, update, toast } = useClaim();
   return (
     <>
       <Upload
@@ -348,7 +354,7 @@ function ReceiptsStep() {
         caption="PDF, photos and screenshots up to 20 MB"
         accept="application/pdf,image/*"
         multiple
-        onFiles={(files) => void addReceipts(files.filter((f) => f.size <= 20 * 1024 * 1024), totals.today, update)}
+        onFiles={(files) => void addReceipts(files.filter((f) => f.size <= 20 * 1024 * 1024), totals.today, update).catch(() => toast('Could not store the receipt. Please try again.'))}
       />
       {claim.receipts.length > 0 && (
         <div className="filelist">
@@ -359,6 +365,7 @@ function ReceiptsStep() {
                 caption={r.amountCents === null ? 'We could not read the total. Type it in below.' : `${r.description}, ${money(r.amountCents)}, ${r.confirmed ? 'match confirmed by you' : 'suggested policy match'}`}
                 pill={r.confirmed ? <Pill tone="ok">Confirmed</Pill> : <Pill tone="warn">To review</Pill>}
               />
+              {r.demoReading && <p className="t-cap muted">Demo reading</p>}
               {r.amountCents === null && <TotalFix receiptId={r.id} file={r.file} />}
             </div>
           ))}

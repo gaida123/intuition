@@ -1,10 +1,10 @@
-// Uploads: receipts and the policy. Files are stored in the browser; AI reading fills in what it can.
+// Uploads: files stay in IndexedDB; recognised sample documents get demo readings.
 // AI only suggests. Receipts stay "To review" until the owner confirms the match.
 
 import type { Claim, Policy, Receipt } from '../types';
 import { aiAvailable, readPolicy, readReceipt, type CostCategory } from './ai';
 import { addDays, isIsoDate } from './dates';
-import { compressImage, newId, saveFile } from './files';
+import { newId, saveFile } from './files';
 
 const MATCH: Record<CostCategory, { category: string; match: string; why: string }> = {
   repairs: { category: 'Repairs', match: 'Property damage', why: 'Repairs to the building or fixtures usually fall under property damage.' },
@@ -19,8 +19,9 @@ export async function addReceipts(files: File[], today: string, update: (fn: (c:
   const rows: { receipt: Receipt; blob: Blob }[] = [];
   for (const f of files) {
     const id = newId();
-    const blob = await compressImage(f).catch(() => f);
-    await saveFile(id, { name: f.name, type: blob.type || f.type, blob }).catch(() => undefined);
+    // Preserve original bytes: demo recognition uses the sample's SHA-256.
+    const blob = f;
+    await saveFile(id, { name: f.name, type: f.type, blob });
     rows.push({
       blob,
       receipt: {
@@ -57,6 +58,7 @@ export async function addReceipts(files: File[], today: string, update: (fn: (c:
                 category: m?.category ?? r.category,
                 policyMatch: m?.match ?? r.policyMatch,
                 why: m?.why ?? r.why,
+                demoReading: read.demo || undefined,
               },
         ),
       }));
@@ -68,10 +70,12 @@ export async function addReceipts(files: File[], today: string, update: (fn: (c:
 
 /** Read the policy document and fill in the fields we find. Returns how many we found. */
 export async function readPolicyFile(file: File, claim: Claim, update: (fn: (c: Claim) => Claim) => void): Promise<number | null> {
+  const fileId = newId();
+  await saveFile(fileId, { name: file.name, type: file.type, blob: file });
+  update((c) => ({ ...c, policy: { ...c.policy, file: file.name, fileId } }));
   if (!(await aiAvailable())) return null;
   try {
-    const blob = await compressImage(file).catch(() => file);
-    const r = await readPolicy(blob);
+    const r = await readPolicy(file);
     const patch: Partial<Policy> = {};
     const sources: Policy['sources'] = {};
     const found = 'Read from your policy';

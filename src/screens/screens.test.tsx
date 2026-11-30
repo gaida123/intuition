@@ -36,6 +36,12 @@ describe('screens', () => {
     expect(html(<Setup step={step} returnTo={null} />)).toContain(`Step ${SETUP_PATHS.indexOf(step) + 1} of 7`);
   });
 
+  it.each(['policy', 'receipts', 'sales'] as const)('labels the %s upload step as a demo', (step) => {
+    const notice = "Demo version: please don't upload real documents yet.";
+    const out = html(<Setup step={step} returnTo={null} />);
+    expect(out.split(notice)).toHaveLength(2);
+  });
+
   it('shows the claim so far on Review', () => {
     const out = html(<Setup step="review" returnTo={null} />);
     expect(out).toContain('$38,684');
@@ -45,6 +51,7 @@ describe('screens', () => {
 
   it('renders the dashboard', () => {
     const out = html(<Dashboard />);
+    expect(out).toContain("Demo version: please don't upload real documents yet.");
     expect(out).toContain('Ruben');
     expect(out).toContain('Step 1 of 5: Get your claim ready.');
     expect(out).toContain('Your next step');

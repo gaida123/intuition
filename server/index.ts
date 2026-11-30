@@ -1,18 +1,17 @@
-// Small Express server that reads receipts, insurer letters and policies with Claude.
-// The API key stays here, never in the browser. Run with `npm run dev` (starts with the app).
+// Fictional demo reader and persistence. Original prompts/cleaners are retained
+// for a future real reader; this demo makes no external AI requests.
 
 import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
+import { demoReading } from './demo-reading.js';
+import { persistenceRoutes } from './persistence.js';
 
 const app = express();
-app.use(express.json({ limit: '15mb' }));
+app.use(express.json({ limit: '30mb' }));
 
 const PORT = Number(process.env.PORT ?? 8787);
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
-const API_KEY = process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY || '';
-const MODEL = process.env.ANTHROPIC_MODEL ?? 'claude-haiku-4-5';
-const API_BASE = process.env.AI_INTEGRATIONS_ANTHROPIC_BASE_URL || process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com';
 
 const CATEGORIES = ['repairs', 'stock_equipment', 'extra_expense'] as const;
 const PAYMENT_TYPES = ['advance', 'partial', 'final', 'held_back'] as const;
@@ -46,13 +45,6 @@ Return ONLY a JSON object, no other text:
 type Kind = 'receipt' | 'letter' | 'policy';
 const PROMPTS: Record<Kind, string> = { receipt: RECEIPT_PROMPT, letter: LETTER_PROMPT, policy: POLICY_PROMPT };
 
-function extractJson(text: string): unknown {
-  const start = text.indexOf('{');
-  const end = text.lastIndexOf('}');
-  if (start < 0 || end < start) throw new Error('No JSON in model response');
-  return JSON.parse(text.slice(start, end + 1));
-}
-
 const isoOrNull = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
 const numOrNull = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const clamp01 = (v: unknown) => (typeof v === 'number' ? Math.max(0, Math.min(1, v)) : 0);
@@ -74,7 +66,7 @@ function cleanReceipt(raw: any) {
 const strOrNull = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 120) : null);
 const positiveOrNull = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null);
 
-function cleanPolicy(raw: any) {
+export function cleanPolicy(raw: any) {
   const days = positiveOrNull(raw?.proofOfLossDays);
   return {
     insurer: strOrNull(raw?.insurer),
@@ -101,14 +93,10 @@ function cleanLetter(raw: any) {
 }
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, ai: Boolean(API_KEY), model: MODEL });
+  res.json({ ok: true, ai: 'demo' });
 });
 
 app.post('/api/read-document', async (req, res) => {
-  if (!API_KEY) {
-    res.status(503).json({ error: 'no_key', message: 'Set ANTHROPIC_API_KEY in .env to enable AI reading.' });
-    return;
-  }
   const { kind, mediaType, dataBase64 } = req.body as { kind: Kind; mediaType: string; dataBase64: string };
   if (!Object.hasOwn(PROMPTS, kind) || typeof dataBase64 !== 'string' || !dataBase64) {
     res.status(400).json({ error: 'bad_request' });
@@ -122,45 +110,24 @@ app.post('/api/read-document', async (req, res) => {
     return;
   }
 
-  const fileBlock = isPdf
-    ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: dataBase64 } }
-    : { type: 'image', source: { type: 'base64', media_type: mediaType, data: dataBase64 } };
-
-  try {
-    const response = await fetch(`${API_BASE}/v1/messages`, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': API_KEY,
-        'anthropic-version': '2023-06-01',
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 1024,
-        messages: [
-          {
-            role: 'user',
-            content: [fileBlock, { type: 'text', text: PROMPTS[kind] }],
-          },
-        ],
-      }),
-    });
-
-    if (!response.ok) {
-      const detail = await response.text();
-      console.error('Anthropic API error', response.status, detail.slice(0, 500));
-      res.status(502).json({ error: 'ai_error', status: response.status });
-      return;
-    }
-
-    const body = (await response.json()) as { content?: { type: string; text?: string }[] };
-    const text = (body.content ?? []).map((b) => (b.type === 'text' ? b.text ?? '' : '')).join('');
-    const parsed = extractJson(text);
-    res.json(kind === 'receipt' ? cleanReceipt(parsed) : kind === 'letter' ? cleanLetter(parsed) : cleanPolicy(parsed));
-  } catch (err) {
-    console.error('read-document failed', err);
-    res.status(500).json({ error: 'read_failed' });
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(dataBase64)) {
+    res.status(400).json({ error: 'bad_request' }); return;
   }
+  const preset = demoReading(kind, Buffer.from(dataBase64, 'base64'));
+  if (!preset) {
+    res.status(422).json({ error: 'manual_entry', message: 'Demo reading recognises the sample files only. Type the details by hand.' }); return;
+  }
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  res.set('X-Document-Reading', 'demo');
+  res.json(kind === 'receipt' ? cleanReceipt(preset) : cleanLetter(preset));
+});
+
+app.use('/api', persistenceRoutes());
+
+app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error('API request failed:', err.message);
+  const status = err.status === 413 ? 413 : err.status === 400 ? 400 : 503;
+  res.status(status).json({ error: status === 413 ? 'file_too_large' : status === 400 ? 'bad_request' : 'storage_unavailable', message: 'Could not save or load this demo data. Please try again.' });
 });
 
 app.use(express.static(DIST_DIR));
@@ -174,5 +141,5 @@ app.get('/{*path}', (req, res) => {
 });
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Intuition API on http://localhost:${PORT} (AI reading ${API_KEY ? 'ON' : 'OFF: no ANTHROPIC_API_KEY'})`);
+  console.log(`Intuition API on http://localhost:${PORT} (fictional demo reading; no AI keys)`);
 });

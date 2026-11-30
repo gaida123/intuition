@@ -19,12 +19,22 @@ Open http://localhost:5000. Create account is prefilled with Ruben’s details: 
 
 The app uses TWK Lausanne, a licensed font. It is **not** in this repo and must never be committed (the repo is public). Put `TWKLausanne-300.woff2` and `TWKLausanne-400.woff2` in `public/fonts/`; that folder is gitignored. Without them the app falls back to the system font.
 
-### Turn on AI reading (optional)
+### Fictional demo reading and storage
 
-1. Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`.
-2. Restart `npm run dev`.
+No AI key is needed. The original PNG files in `sample-data/receipts/` and
+`sample-data/insurer-letter.png` are recognised by SHA-256 and return a preset
+reading after about 1.5 seconds. The UI labels these results **Demo reading**.
+Any other document requires manual entry. No external AI requests are made.
 
-With a key, uploaded receipts and policies are read automatically. Without one, everything still works and the owner types the details. The key stays on the server.
+Claims save to Replit PostgreSQL, with localStorage as an offline fallback.
+Uploaded documents remain in this browser's IndexedDB, and package PDFs
+download locally. Replit supplies `DATABASE_URL`; the demo session also
+requires `SESSION_SECRET`. No bucket is needed.
+
+Sign-in is simulated, not real authentication. Use fictional information only.
+Records are scoped to a browser's signed demo session, not verified email
+ownership. Using the same email in a different browser starts a separate demo.
+Reset removes that browser's claim from PostgreSQL and localStorage.
 
 ## 2-minute demo
 
@@ -47,7 +57,7 @@ All businesses and amounts are fictional.
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | App on :5000 and the AI API on :8787 |
+| `npm run dev` | App on :5000 and the demo API on :8787 |
 | `npm test` | Money math against the spec's figures, the sales import, and a render check of every screen |
 | `npm run build` | Type-check and production build into `dist/` |
 | `npm run lint` | oxlint |
@@ -62,6 +72,6 @@ All businesses and amounts are fictional.
 | Demo | `src/data/rubens-store.json` (the handoff's `demo-data.json`), turned into a claim by `src/lib/demo.ts` |
 | Lost income | `src/lib/sales.ts`: same days last year times measured growth, minus actual sales |
 | PDF | pdf-lib in the browser, loaded only when someone downloads |
-| Storage | Claim in `localStorage`, files in IndexedDB, all in the browser (prototype) |
+| Storage | Replit PostgreSQL claims with localStorage fallback; uploaded documents in browser IndexedDB |
 
 See [AGENTS.md](AGENTS.md) for how the code fits together and the rules it keeps.

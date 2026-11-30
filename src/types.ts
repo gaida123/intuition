@@ -22,6 +22,7 @@ export interface Policy {
   proofOfLossDue: string;
   /** The uploaded policy file, if any, and what we read from it. */
   file: string | null;
+  fileId?: string;
   pagesRead: number | null;
   /** Where each field came from, by field key, for example "Page 3". */
   sources: Partial<Record<PolicyField, string>>;
@@ -49,6 +50,7 @@ export interface Receipt {
   file: string;
   /** Set when the file itself is stored in IndexedDB. */
   fileId?: string;
+  demoReading?: boolean;
   category: string;
   policyMatch: string;
   why: string;
@@ -62,6 +64,8 @@ export interface Payment {
   forWhat: string;
   amountCents: number;
   proof?: string;
+  proofId?: string;
+  demoReading?: boolean;
 }
 
 export interface SalesDay {

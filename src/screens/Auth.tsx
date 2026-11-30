@@ -41,7 +41,7 @@ export function CreateAccount() {
   return (
     <AuthFrame>
       <h1 className="t-title">Save your claim</h1>
-      <p className="muted">We email you a link instead of a password. Open it any time to pick up where you left off.</p>
+      <p className="muted">Fictional demo only. Use the simulated email link to open your claim. Do not upload real documents or personal information.</p>
       <form className="stack" style={{ gap: 24 }} onSubmit={submit} noValidate>
         <TextField label="Your name" value={name} onChange={setName} autoComplete="name" />
         <TextField label="Email" type="email" value={email} onChange={(v) => { setEmail(v); setError(''); }} autoComplete="email" inputMode="email" error={error} />
@@ -69,7 +69,7 @@ export function SignIn() {
   return (
     <AuthFrame>
       <h1 className="t-title">Sign in</h1>
-      <p className="muted">We email you a link to open your claim. No password needed.</p>
+      <p className="muted">Fictional demo only. No password needed, and no real email is sent. Do not upload real documents or personal information.</p>
       <form className="stack" style={{ gap: 24 }} onSubmit={submit} noValidate>
         <TextField label="Email" type="email" value={email} onChange={(v) => { setEmail(v); setError(''); }} autoComplete="email" inputMode="email" error={error} />
         <div>

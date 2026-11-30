@@ -1,6 +1,8 @@
 // Payments: estimated remaining, the paid and remaining track, the payments table, and the Add a payment sheet.
 
 import { useState } from 'react';
+import { readLetter, type LetterReading } from '../lib/ai';
+import { newId, saveFile } from '../lib/files';
 import { downloadPayments } from '../lib/download';
 import { count, day, money, moneyWhole, shortInsurer } from '../lib/format';
 import { useClaim } from '../lib/store';
@@ -72,19 +74,45 @@ export function AddPaymentSheet({ closing, close }: { closing: boolean; close: (
   const [cents, setCents] = useState<number | null>(null);
   const [what, setWhat] = useState('Lost income');
   const [proof, setProof] = useState<string | null>(null);
+  const [proofId, setProofId] = useState<string | undefined>();
+  const [reading, setReading] = useState<LetterReading | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const insurerFull = claim.policy.insurer || 'Your insurer';
   const insurer = shortInsurer(insurerFull);
   const after = Math.max(0, totals.totalClaimedCents - totals.paidCents - (cents ?? 0));
 
   const save = () => {
+    if (uploading) return;
     if (!cents || cents <= 0) return setError('Type the amount you received.');
     update((c) => ({
       ...c,
       paidYet: true,
-      payments: [...(c.paidYet ? c.payments : []), { id: crypto.randomUUID(), date: date || totals.today, from: insurerFull, forWhat: what || 'Payment', amountCents: cents, proof: proof ?? undefined }],
+      payments: [...(c.paidYet ? c.payments : []), { id: crypto.randomUUID(), date: date || totals.today, from: insurerFull, forWhat: what || 'Payment', amountCents: cents, proof: proof ?? undefined, proofId, demoReading: reading?.demo || undefined }],
     }));
     close(() => toast(`Added ${money(cents)} from ${insurer}`));
+  };
+
+  const uploadProof = async (file: File) => {
+    setUploading(true);
+    setReading(null);
+    try {
+      const id = newId();
+      await saveFile(id, { name: file.name, type: file.type, blob: file });
+      setProof(file.name);
+      setProofId(id);
+      try {
+        const result = await readLetter(file);
+        setReading(result);
+        const paid = result.payments.find((p) => p.type !== 'held_back');
+        if (paid) {
+          setCents(Math.round(paid.amount * 100));
+          if (paid.date) setDate(paid.date);
+          setWhat('Lost income');
+        }
+      } catch { toast('Demo reading does not recognise this file. Type the payment details.'); }
+    } catch { toast('Could not store the document. Please try again.'); }
+    finally { setUploading(false); }
   };
 
   return (
@@ -96,7 +124,7 @@ export function AddPaymentSheet({ closing, close }: { closing: boolean; close: (
       footer={
         <>
           <Button width={160} onClick={() => close()}>Cancel</Button>
-          <Button primary width={160} onClick={save}>Add payment</Button>
+          <Button primary width={160} onClick={save}>{uploading ? 'Storing file' : 'Add payment'}</Button>
         </>
       }
     >
@@ -106,12 +134,21 @@ export function AddPaymentSheet({ closing, close }: { closing: boolean; close: (
         {error && <p className="err">{error}</p>}
       </div>
       <SelectField label="What it was for (optional)" value={what} options={PAYMENT_PURPOSES} onChange={setWhat} />
+      <p className="muted">Demo version: please don't upload real documents yet.</p>
       <Upload
         title={proof ?? 'Add the cheque or deposit slip'}
         caption={proof ? 'Attached' : 'Optional, but it helps if anything is disputed'}
         accept="application/pdf,image/*"
-        onFiles={(f) => setProof(f[0].name)}
+        onFiles={(f) => void uploadProof(f[0])}
       />
+      {reading?.demo && (
+        <div className="stack" style={{ gap: 6 }}>
+          <p className="t-cap muted">Demo reading</p>
+          {reading.payments.map((p, index) => (
+            <p className="t-cap muted" key={index}>{money(Math.round(p.amount * 100))}: {p.note}{p.type === 'held_back' ? ' (not counted as paid)' : ''}</p>
+          ))}
+        </div>
+      )}
       <div className="preview">
         <p className="t-cap muted">Estimated remaining after this payment</p>
         <p className="fig">{money(after)}</p>
