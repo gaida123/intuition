@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. Create account is prefilled with Ruben’s details: click **Email me a link**, then **Open email** (it stands in for the magic link). Type a different email to start an empty claim instead. To start over, open http://localhost:5173/#/reset.
+Open http://localhost:5000. Create account is prefilled with Ruben’s details: click **Email me a link**, then **Open email** (it stands in for the magic link). Type a different email to start an empty claim instead. To start over, open http://localhost:5000/#/reset.
 
 ### Fonts
 
@@ -47,7 +47,7 @@ All businesses and amounts are fictional.
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | App on :5173 and the AI API on :8787 |
+| `npm run dev` | App on :5000 and the AI API on :8787 |
 | `npm test` | Money math against the spec's figures, the sales import, and a render check of every screen |
 | `npm run build` | Type-check and production build into `dist/` |
 | `npm run lint` | oxlint |

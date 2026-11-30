@@ -3,11 +3,13 @@
 
 import 'dotenv/config';
 import express from 'express';
+import path from 'node:path';
 
 const app = express();
 app.use(express.json({ limit: '15mb' }));
 
 const PORT = Number(process.env.PORT ?? 8787);
+const DIST_DIR = path.resolve(process.cwd(), 'dist');
 const API_KEY = process.env.ANTHROPIC_API_KEY ?? '';
 const MODEL = process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-5-5';
 const API_BASE = process.env.ANTHROPIC_BASE_URL ?? 'https://api.anthropic.com';
@@ -161,6 +163,16 @@ app.post('/api/read-document', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+app.use(express.static(DIST_DIR));
+
+app.get('/{*path}', (req, res) => {
+  if (req.path === '/api' || req.path.startsWith('/api/')) {
+    res.sendStatus(404);
+    return;
+  }
+  res.sendFile(path.join(DIST_DIR, 'index.html'));
+});
+
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`Intuition API on http://localhost:${PORT} (AI reading ${API_KEY ? 'ON' : 'OFF: no ANTHROPIC_API_KEY'})`);
 });
