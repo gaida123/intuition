@@ -1,6 +1,6 @@
 // Display formats from the design spec. Money: $38,684.50. Dates: "Nov 29" in text, "Nov 29, 2026" in rows.
 
-import { isIsoDate } from './dates';
+import { daysBetween, isIsoDate, todayIso } from './dates';
 
 const cents2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
@@ -41,6 +41,13 @@ export function day(iso: string): string {
   if (!isIsoDate(iso)) return '';
   const p = parts(iso);
   return `${p.m} ${p.d}`;
+}
+
+/** "today (Nov 29)", "tomorrow (Nov 30)", "in 2 days (Dec 1)", "yesterday (Nov 28)", "3 days ago (Nov 26)". Pass today so tests do not depend on the clock. */
+export function inDays(iso: string, today = todayIso()): string {
+  const n = daysBetween(today, iso);
+  const when = n === 0 ? 'today' : n === 1 ? 'tomorrow' : n === -1 ? 'yesterday' : n > 1 ? `in ${n} days` : `${-n} days ago`;
+  return `${when} (${day(iso)})`;
 }
 
 /** Nov 29, 2026 */

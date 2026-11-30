@@ -31,19 +31,23 @@ src/data/rubens-store.json  Demo data (copy of handoff/demo-data.json). Every de
 src/types.ts                The Claim record
 src/lib/
   totals.ts                 computeTotals: costs, lost income, total, paid, remaining, blockers. The only source of figures
+  todo.ts                   todoItems: the Dashboard to-do list, built from the claim
+  steps.ts                  claimSteps: the claim's steps in plain words
+  dashboard.ts              Dashboard sentences: the claim step, the money so far, the dates coming up
   demo.ts                   demoClaim() and emptyClaim()
   sales.ts                  CSV history -> daily usual/actual series for the chart and lost income
   store.tsx                 StoreProvider: claim + session in localStorage, toasts. useClaim()
   router.ts                 Hash router, navigate(), SETUP_PATHS
-  format.ts                 money(), moneyParts(), day(), fullDate(), count(), shortInsurer()
+  format.ts                 money(), moneyParts(), day(), inDays(), fullDate(), count(), shortInsurer()
   ingest.ts                 Receipt and policy uploads, AI reading
   pdf.ts, download.ts       Claim package PDF, worksheet and payments CSV
   ai.ts, files.ts, csv.ts, dates.ts, money.ts
 src/ui/
   controls.tsx              Button, TextLink, fields, Options, Checkbox, Pill, Money, PageHeader, Upload, FileRow
   overlay.tsx               Sheet, Dialog on the glass backdrop (portalled to body), useOverlay
-  LostIncomeChart.tsx       The one chart, used on Dashboard and Lost income
-  KeyDates.tsx              Interactive timeline built from the claim
+  LostIncomeChart.tsx       The one chart, used on Lost income and the landing page
+  KeyDates.tsx              Key dates built from the claim, for the Dashboard's Coming up list
+  TodoList.tsx              Dashboard next step, with the rest of the to-do list behind a link
   Workspace.tsx             Sidebar, business menu, useCountUp
   icons.tsx                 Logo, ring artwork, 16px icons (paths from the prototype)
 src/screens/                One file per screen group
@@ -66,7 +70,7 @@ server/index.ts             Express AI API (port 8787): POST /api/read-document,
 
 ```bash
 npm run dev      # app on :5173, API on :8787
-npm test         # 19 tests: totals, sales import, render check of every screen
+npm test         # 41 tests: totals, sales import, render check of every screen
 npm run build    # tsc -b then vite build
 npm run lint     # oxlint (fast-refresh export warnings are expected)
 ```

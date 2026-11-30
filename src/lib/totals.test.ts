@@ -32,4 +32,15 @@ describe('Ruben’s Store demo totals', () => {
     const typed = { ...c, receipts: c.receipts.map((r) => (r.amountCents === null ? { ...r, amountCents: 5_000 } : r)) };
     expect(computeTotals(typed).costsCents).toBe(t.costsCents + 5_000);
   });
+
+  it('shows what is paid and what is still to come, never below zero', () => {
+    const c = demoClaim();
+    expect(t.paidCents + t.remainingCents).toBe(t.totalClaimedCents);
+    const notYet = computeTotals({ ...c, paidYet: false });
+    expect(notYet.paidCents).toBe(0);
+    expect(notYet.remainingCents).toBe(t.totalClaimedCents);
+    const overpaid = computeTotals({ ...c, payments: [{ ...c.payments[0], amountCents: t.totalClaimedCents + 100_000 }] });
+    expect(overpaid.paidCents).toBe(t.totalClaimedCents + 100_000);
+    expect(overpaid.remainingCents).toBe(0);
+  });
 });
