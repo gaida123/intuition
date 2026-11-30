@@ -68,7 +68,7 @@ export function Setup({ step, returnTo }: { step: Step; returnTo: string | null 
   const back = n > 0 ? SETUP_PATHS[n - 1] : null;
 
   return (
-    <div className="setup">
+    <div className="setup" data-theme="dark">
       <FieldBackdrop section={BACKDROP[n]} />
       <div className="top">
         <Logo />

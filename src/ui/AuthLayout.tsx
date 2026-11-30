@@ -1,5 +1,6 @@
 // Shared frame for Create account, Sign in and Check your email (handoff/prd-two.md).
-// Left: the live sand panel, the same plate as the landing's "You own your data" section. It stays mounted across
+// Left: the live sand panel, the same plate as the landing's "You own your data" section. The pointer moves
+// through it like a fingertip (see touch: 'body' in field.ts). It stays mounted across
 // the three routes, so moving between them sends the sand to a new pattern instead of resetting it.
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
@@ -35,6 +36,8 @@ function SandPanel({ route }: { route: AuthRoute }) {
       maxGrainsPhone: 18000,
       // The panel only shows on wide screens, so always the desktop grain.
       grain: 1.4,
+      // Hovering moves through the sand like a fingertip (owner's request, overriding "no pointer play").
+      touch: 'body',
     });
     field.current = f;
     f.jumpTo('s5', MODE_INDEX[firstRoute.current]);
@@ -49,7 +52,21 @@ function SandPanel({ route }: { route: AuthRoute }) {
     wide.addEventListener('change', sync);
     document.addEventListener('visibilitychange', sync);
     sync();
+    // The pointer, relative to the panel. Leaving the panel lifts the finger off the sand.
+    const el = host.current!;
+    const move = (e: PointerEvent) => f.pointAt(e.clientX, e.clientY);
+    const away = () => {
+      f.px = f.py = -1e4;
+    };
+    el.addEventListener('pointermove', move, { passive: true });
+    el.addEventListener('pointerdown', move, { passive: true });
+    el.addEventListener('pointerleave', away);
+    el.addEventListener('pointercancel', away);
     return () => {
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerdown', move);
+      el.removeEventListener('pointerleave', away);
+      el.removeEventListener('pointercancel', away);
       wide.removeEventListener('change', sync);
       document.removeEventListener('visibilitychange', sync);
       f.destroy();
@@ -75,7 +92,7 @@ function SandPanel({ route }: { route: AuthRoute }) {
 
 export function AuthLayout({ route, children }: { route: AuthRoute; children: ReactNode }) {
   return (
-    <div className="auth">
+    <div className="auth" data-theme="dark">
       <SandPanel route={route} />
       <div className="side-form">
         <div className="top">

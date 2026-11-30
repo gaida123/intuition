@@ -131,7 +131,7 @@ textarea.inp:focus { padding: 11px; }
 .kv .v .inp { max-width: 360px; }
 
 /* Auth */
-.auth { display: flex; min-height: 100vh; }
+.auth { display: flex; min-height: 100vh; background: var(--surface-canvas); color: var(--text-primary); }
 .auth .art {
   width: var(--auth-art-width); flex: none; align-self: flex-start; position: sticky; top: 0; height: 100vh;
   overflow: hidden; background: var(--palette-near-black); /* black in light and dark mode */
@@ -151,7 +151,7 @@ textarea.inp:focus { padding: 11px; }
 .rings circle { vector-effect: non-scaling-stroke; }
 
 /* Setup */
-.setup { padding: 40px 0 80px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+.setup { background: var(--surface-canvas); color: var(--text-primary); padding: 40px 0 80px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
 .setup > .top { width: 100%; padding: 0 48px; display: flex; justify-content: space-between; align-items: center; }
 /* Sand backdrop behind setup; every bit of text sits on a solid surface above it. */
 .fx-field { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; pointer-events: none; }
@@ -182,6 +182,7 @@ textarea.inp:focus { padding: 11px; }
 .sidebar {
   width: var(--sidebar-width); flex: none; background: var(--surface-panel); border-right: 1px solid var(--stroke-subtle);
   padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh;
+  z-index: 6; /* above the main column, so the account menu's submenu can open over it */
 }
 .acctw { position: relative; }
 .acct {
@@ -194,6 +195,18 @@ textarea.inp:focus { padding: 11px; }
 .menu { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: var(--surface-panel); border: 1px solid var(--stroke-subtle); z-index: 5; display: flex; flex-direction: column; animation: fade 120ms var(--ease) both; }
 .menu button { background: none; border: 0; text-align: left; padding: 10px 16px; font-size: 15px; line-height: 22px; cursor: pointer; }
 .menu button:hover { background: var(--surface-canvas); }
+/* Menu rows and the Change theme submenu (Figma-style flyout to the right, square, same panel as the menu) */
+.menu .mi { display: flex; align-items: center; gap: 8px; width: 100%; }
+.menu .mi .grow { flex: 1; }
+.menu .mi[aria-expanded='true'] { background: var(--surface-selected); }
+.mi-w { position: relative; }
+.mi-w > .mi { justify-content: space-between; }
+.chev-r { display: grid; place-items: center; color: var(--text-secondary); }
+.chev-r .ic { transform: rotate(-90deg); }
+.sub-w { position: absolute; left: 100%; top: -1px; padding-left: 8px; z-index: 6; }
+.menu.sub { position: static; width: 184px; animation: fade 120ms var(--ease) both; }
+.menu .tick { width: 16px; height: 16px; display: grid; place-items: center; flex: none; }
+.menu .rule { margin: 0; }
 .nav { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
 .nav a {
   height: var(--size-nav-row); padding: 0 10px; display: flex; gap: 10px; align-items: center; font-size: 14px; line-height: 20px;
@@ -202,11 +215,14 @@ textarea.inp:focus { padding: 11px; }
 .nav a:hover { background: var(--surface-canvas); }
 .nav a[aria-current='page'] { background: var(--surface-selected); color: var(--text-primary); }
 .nav a span { flex: 1; }
-/* Light and dark: the round toggle beside the sidebar logo (the one round element, asked for by the user) */
+/* Light and dark: the toggle beside the sidebar logo and in the landing's top bar. Built like the design system's
+   secondary button (Figma 2.0 Components, 2.1 Button): square, white panel, control border, colour-only hover.
+   36px square to match the sidebar's nav rows. */
 .sb-foot { margin-top: auto; display: flex; align-items: center; gap: 12px; }
 .theme-tg {
-  width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--stroke-subtle); background: var(--surface-panel); color: var(--text-primary);
-  display: grid; place-items: center; cursor: pointer; flex: none; transition: background-color var(--dur-hover) var(--ease);
+  width: 36px; height: 36px; padding: 0; border: 1px solid var(--stroke-control); background: var(--surface-panel); color: var(--text-primary);
+  display: grid; place-items: center; cursor: pointer; flex: none;
+  transition: background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
 }
 .theme-tg:hover { background: var(--surface-hover); }
 
@@ -411,6 +427,7 @@ textarea.inp:focus { padding: 11px; }
   .ws { flex-direction: column; }
   .sidebar { width: auto; height: auto; position: static; border-right: 0; border-bottom: 1px solid var(--stroke-subtle); padding: 12px 16px; }
   .sb-foot { margin-top: 8px; }
+  .sub-w { left: 0; top: 100%; padding: 4px 0 0; }
   .sb-foot .logo { visibility: hidden; }
   .nav { flex-direction: row; overflow-x: auto; margin-top: 8px; }
   .nav a { flex: none; }

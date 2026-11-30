@@ -5,11 +5,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { money } from '../lib/format';
 import { navigate, prefersReducedMotion } from '../lib/router';
-import { Button, TextLink } from '../ui/controls';
+import { TextLink } from '../ui/controls';
 import { Logo } from '../ui/icons';
 import { runDemo } from './landing/demos';
 import { Field, type Section } from './landing/field';
-import { ThemeToggle } from '../ui/ThemeToggle';
 import { ChartCard, DashboardPreview, PackagePreview, PaymentsPreview, ReceiptsPreview, TOTALS, WhatHappenedPreview } from './landing/Previews';
 
 const TICK1 = [['Receipt matched', '$860.00'], ['Proof of loss due', 'Dec 23'], ['Advance received', '$10,000.00'], ['Insurer answer due', 'Dec 1']];
@@ -20,7 +19,6 @@ const STEPS = [
   ['Send your claim', 'One clean package with everything your adjuster asks for.'],
   ['Get paid', 'Track every payment against what you are still owed.'],
 ];
-const WORDS = 'You own your data. Intuition works for you, not the insurer.'.split(' ');
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 /** 0 to 1 through a pinned section's scroll span. */
@@ -39,15 +37,6 @@ function Ticker({ items, dir }: { items: string[][]; dir: 1 | -1 }) {
         <div className="set">{row}</div>
         <div className="set" aria-hidden="true">{row}</div>
       </div>
-    </div>
-  );
-}
-
-function Actions({ center }: { center?: boolean }) {
-  return (
-    <div className={`ld-acts${center ? ' c' : ''}`}>
-      {/* Sign in lives once, in the top bar, which stays on screen while scrolling. */}
-      <Button primary onClick={() => navigate('create')}>Create account</Button>
     </div>
   );
 }
@@ -153,10 +142,6 @@ export function Landing() {
         st.k = -1;
       }
 
-      // Word by word.
-      const s5 = $('.ld-s5'), p5 = prog(s5), ws = s5.querySelectorAll('span');
-      ws.forEach((e, i) => e.classList.toggle('on', i < p5 * 1.15 * ws.length));
-
       // Lost income: chart draws and the total counts up, once.
       if (!st.s6 && enterP($('[data-s6]'), 0.8, 0.2) > 0) {
         st.s6 = true;
@@ -245,13 +230,12 @@ export function Landing() {
   }, [mo]);
 
   return (
-    <div className="ld" ref={root}>
+    <div className="ld" ref={root} data-theme="dark">
       <canvas className="ld-field" aria-hidden="true" />
       <header className="ld-nav">
         <Logo />
         <div className="ld-navr">
           <TextLink onClick={() => navigate('sign-in')}>Sign in</TextLink>
-          <ThemeToggle />
         </div>
       </header>
 
@@ -259,7 +243,6 @@ export function Landing() {
         <div className="ld-stick">
           <div className="ld-h1">
             <h1 className="ld-xl">Get paid for the days you were closed</h1>
-            <Actions />
           </div>
           <p className="ld-m ld-s2h">Receipts, sales and deadlines settle into one claim</p>
           <div className="ld-shot"><DashboardPreview chart={shotChart} /></div>
@@ -303,12 +286,6 @@ export function Landing() {
         </div>
       </section>
 
-      <section className="ld-pin ld-s5" data-sec="s5">
-        <div className="ld-stick">
-          <p>{WORDS.map((w, i) => <span key={i}>{w} </span>)}</p>
-        </div>
-      </section>
-
       <section className="ld-s6" data-s6 data-sec="s6" data-dim=".45">
         <div className="top">
           <p className="ld-m">Intuition works out what you lost, day by day</p>
@@ -318,11 +295,6 @@ export function Landing() {
       </section>
 
       <section className="ld-s7" data-sec="s7">
-        <div className="in">
-          <h2 className="ld-l">Start your claim</h2>
-          <p className="muted">Create an account with your email. No password needed.</p>
-          <Actions center />
-        </div>
         <footer className="ld-foot">
           <Logo />
           <span className="t-cap muted">© 2026 Intuition</span>

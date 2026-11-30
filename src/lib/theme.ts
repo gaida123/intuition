@@ -1,5 +1,5 @@
 // Light and dark mode (handoff/theme-switch/PRD.md).
-// index.html applies the theme before first paint: the saved choice, else the OS setting.
+// index.html applies the theme before first paint: the saved choice (Light, Dark or System theme), else dark.
 // A press on the toggle reveals dark as a circle growing from the button, and light as the dark closing back into
 // it, with a ring of halftone blue dots riding the circle's edge. Anything else (restore on load, OS change, sign-in) switches instantly.
 
@@ -7,6 +7,8 @@ import { useSyncExternalStore } from 'react';
 import { prefersReducedMotion } from './router';
 
 export type Theme = 'light' | 'dark';
+/** What the owner picked. 'system' follows the computer's setting, live. Nothing picked yet means dark. */
+export type Preference = Theme | 'system';
 
 const DEVICE_KEY = 'intuition-theme';
 const accountKey = (email: string) => `intuition-theme:${email.trim().toLowerCase()}`;
@@ -25,10 +27,27 @@ function apply(theme: Theme) {
   document.documentElement.dataset.theme = theme;
 }
 
-function save(theme: Theme, email?: string) {
+const isPreference = (v: unknown): v is Preference => v === 'light' || v === 'dark' || v === 'system';
+
+export function currentPreference(): Preference {
   try {
-    localStorage.setItem(DEVICE_KEY, theme);
-    if (email) localStorage.setItem(accountKey(email), theme);
+    const v = localStorage.getItem(DEVICE_KEY);
+    return isPreference(v) ? v : 'dark';
+  } catch {
+    return 'dark';
+  }
+}
+
+/** The theme a preference shows right now. */
+export function resolve(pref: Preference): Theme {
+  if (pref !== 'system') return pref;
+  return typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function save(pref: Preference, email?: string) {
+  try {
+    localStorage.setItem(DEVICE_KEY, pref);
+    if (email) localStorage.setItem(accountKey(email), pref);
   } catch {
     // Storage blocked: the theme still applies for this visit.
   }
@@ -38,9 +57,9 @@ function save(theme: Theme, email?: string) {
 export function applyAccountTheme(email: string) {
   try {
     const t = localStorage.getItem(accountKey(email));
-    if (t === 'light' || t === 'dark') {
+    if (isPreference(t)) {
       localStorage.setItem(DEVICE_KEY, t);
-      apply(t);
+      apply(resolve(t));
     }
   } catch {
     // Ignore: the device theme stays.
@@ -81,12 +100,17 @@ export function easeIn(x: number): number {
 type VT = { ready: Promise<void>; finished: Promise<void>; skipTransition: () => void };
 let active: VT | null = null;
 
+/** True while a reveal is playing. The transition layer covers the page then, so hover can't be trusted. */
+export function revealing(): boolean {
+  return active !== null;
+}
+
 /**
  * Switch theme from a press at (x, y). Reveals the new theme through a growing circle where View Transitions exist
  * and motion is allowed; otherwise switches instantly.
  */
-export function switchTheme(next: Theme, origin: { x: number; y: number }, email?: string) {
-  save(next, email);
+export function switchTheme(next: Theme, origin: { x: number; y: number }, email?: string, pref: Preference = next) {
+  save(pref, email);
   // A second press during a reveal: finish the current one at once, then start again from the new press.
   if (active) {
     active.skipTransition();

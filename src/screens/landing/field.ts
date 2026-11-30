@@ -36,7 +36,22 @@ export interface FieldOptions {
   maxGrainsPhone?: number;
   /** Grain size in px. Default: 1.4, or 1.2 when the plate is under 860px wide. */
   grain?: number;
+  /**
+   * How the pointer meets the sand. 'scatter' (the landing): grains near it are pushed out and shaken.
+   * 'body': the pointer is a solid fingertip moving through the sand: grains cannot sit inside it, are knocked
+   * aside with its velocity (inelastic contact with surface friction), and the air it drags pulls nearby grains
+   * into a wake. A resting pointer exerts no force; friction and the plate then settle the sand back.
+   */
+  touch?: 'scatter' | 'body';
 }
+
+/** Fingertip contact for touch: 'body'. Lengths in px, velocities in px per step. */
+const BODY_R = 17;        // radius of the fingertip
+const WAKE_R = 90;        // reach of the air it drags
+const RESTITUTION = 0.25; // grains keep a quarter of their speed into the finger as bounce
+const FRICTION = 0.35;    // share of sliding speed along the finger's surface lost to friction
+const DRAG = 0.22;        // how strongly the wake pulls grains toward the finger's velocity
+const MAX_PV = 40;        // fastest the finger is taken to move, per step
 
 export class Field {
   cv: HTMLCanvasElement;
@@ -60,6 +75,11 @@ export class Field {
   boost = 0;
   px = -1e4;
   py = -1e4;
+  /** Pointer velocity (px per step), measured from its movement; used by touch: 'body'. */
+  private pvx = 0;
+  private pvy = 0;
+  private lpx = -1e4;
+  private lpy = -1e4;
   t0 = performance.now();
   last = 0;
   raf = 0;
@@ -201,6 +221,18 @@ export class Field {
     const T = (performance.now() - this.t0) / 1000, beat = Math.pow(Math.max(0, Math.sin(T * Math.PI * 1.25)), 6);
     const drive = (0.32 + 0.5 * beat + 1.3 * this.boost) * this.drive;
     const K = 2.6 * drive, G = 0.9 * Math.min(1, drive * 1.4) * 14, px = this.px, py = this.py;
+    const body = this.opts.touch === 'body';
+    // The finger's velocity this step, smoothed over a couple of steps so a jittery mouse reads as one motion.
+    if (px > -1e3 && this.lpx > -1e3) {
+      const clamp = (n: number) => Math.max(-MAX_PV, Math.min(MAX_PV, n));
+      this.pvx = this.pvx * 0.5 + clamp(px - this.lpx) * 0.5;
+      this.pvy = this.pvy * 0.5 + clamp(py - this.lpy) * 0.5;
+    } else {
+      this.pvx = this.pvy = 0;
+    }
+    this.lpx = px;
+    this.lpy = py;
+    const pvx = this.pvx, pvy = this.pvy;
     for (let i = 0; i < N; i++) {
       const j = 2 * i;
       let x = p[j], y = p[j + 1];
@@ -209,9 +241,32 @@ export class Field {
       const amp = Math.abs(a);
       let vx = v[j] * 0.82 - gx * G + (Math.random() - 0.5) * K * amp;
       let vy = v[j + 1] * 0.82 - gy * G + (Math.random() - 0.5) * K * amp;
-      // Touch: grains near the pointer are pushed out and shaken.
       const dx = x - px, dy = y - py, d2 = dx * dx + dy * dy;
-      if (d2 < 6400) {
+      if (body) {
+        if (d2 < WAKE_R * WAKE_R) {
+          const d = Math.sqrt(d2) + 1e-6, nx = dx / d, ny = dy / d;
+          if (d < BODY_R) {
+            // Contact: the grain is moved to the finger's surface, and its velocity relative to the finger loses
+            // the part heading into it (bouncing back with some restitution) and some of its sliding speed.
+            x = px + nx * BODY_R;
+            y = py + ny * BODY_R;
+            const rvx = vx - pvx, rvy = vy - pvy, vn = rvx * nx + rvy * ny;
+            if (vn < 0) {
+              vx -= (1 + RESTITUTION) * vn * nx;
+              vy -= (1 + RESTITUTION) * vn * ny;
+            }
+            const vt = (vx - pvx) * -ny + (vy - pvy) * nx;
+            vx -= FRICTION * vt * -ny;
+            vy -= FRICTION * vt * nx;
+          } else {
+            // Wake: the air the finger drags pulls grains toward its velocity, fading with distance.
+            const k = 1 - (d - BODY_R) / (WAKE_R - BODY_R), c = DRAG * k * k;
+            vx += (pvx - vx) * c;
+            vy += (pvy - vy) * c;
+          }
+        }
+      } else if (d2 < 6400) {
+        // Touch (landing): grains near the pointer are pushed out and shaken.
         const f = (1 - d2 / 6400) * 1.6 / (Math.sqrt(d2) + 1);
         vx += dx * f + (Math.random() - 0.5) * 3;
         vy += dy * f + (Math.random() - 0.5) * 3;

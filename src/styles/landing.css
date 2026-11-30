@@ -17,8 +17,6 @@
 .ld-l { font-weight: 300; font-size: 56px; line-height: 62px; letter-spacing: -1.4px; }
 .ld-m { font-weight: 300; font-size: 32px; line-height: 38px; letter-spacing: -0.6px; }
 
-.ld-acts { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
-.ld-acts.c { justify-content: center; }
 .ld-in > * { animation: ldRise 1100ms var(--ease) both; }
 .ld-in > :nth-child(2) { animation-delay: 180ms; }
 @keyframes ldRise { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
