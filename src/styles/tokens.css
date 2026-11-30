@@ -94,7 +94,8 @@
 
 /* Dark theme: colours from the Figma "Dark mode / Main flow" frames.
    index.html sets data-theme before first paint (saved choice, else the OS setting). */
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+[data-theme='dark'] {
   color-scheme: dark;
 
   --surface-canvas: #080808;

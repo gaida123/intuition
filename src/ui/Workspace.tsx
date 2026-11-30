@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { navigate, prefersReducedMotion } from '../lib/router';
 import { useClaim } from '../lib/store';
+import { currentPreference, resolve, switchTheme, type Preference } from '../lib/theme';
 import { Icon, Logo, type IconName } from './icons';
 
 export type NavKey = 'dashboard' | 'costs' | 'lost-income' | 'payments' | 'package' | 'details';
@@ -16,26 +17,15 @@ const NAV: { key: NavKey; label: string; icon: IconName }[] = [
   { key: 'details', label: 'Claim details', icon: 'shield' },
 ];
 
-const THEME_KEY = 'intuition-theme';
 const THEMES = [
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
   { value: 'system', label: 'System theme' },
 ] as const;
-type ThemePreference = (typeof THEMES)[number]['value'];
-
-function readThemePreference(): ThemePreference {
-  try {
-    const saved = localStorage.getItem(THEME_KEY);
-    return saved === 'light' || saved === 'dark' ? saved : 'system';
-  } catch {
-    return 'system';
-  }
-}
 
 function ThemeMenu() {
   const [open, setOpen] = useState(false);
-  const [preference, setPreference] = useState(readThemePreference);
+  const [preference, setPreference] = useState<Preference>(currentPreference);
   const trigger = useRef<HTMLButtonElement>(null);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
   const leaveTimer = useRef<number | undefined>(undefined);
@@ -50,17 +40,11 @@ function ThemeMenu() {
     const current = THEMES.findIndex(({ value }) => value === preference);
     requestAnimationFrame(() => items.current[current]?.focus());
   };
-  const choose = (value: ThemePreference) => {
-    try {
-      // The page's existing theme listener follows the OS when the saved choice is absent.
-      if (value === 'system') localStorage.removeItem(THEME_KEY);
-      else localStorage.setItem(THEME_KEY, value);
-    } catch {
-      // The selection can still take effect for this visit.
-    }
-    const systemIsDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.dataset.theme = value === 'system' ? (systemIsDark ? 'dark' : 'light') : value;
+  const choose = (value: Preference, el: HTMLElement) => {
+    // The new theme reveals from the row that was pressed (lib/theme.ts).
+    const r = el.getBoundingClientRect();
     setPreference(value);
+    switchTheme(resolve(value), { x: r.left + r.width / 2, y: r.top + r.height / 2 }, undefined, value);
   };
 
   return (
@@ -120,7 +104,7 @@ function ThemeMenu() {
                 type="button"
                 role="menuitemradio"
                 aria-checked={preference === value}
-                onClick={() => choose(value)}
+                onClick={(event) => choose(value, event.currentTarget)}
               >
                 <span className="sb-theme-check" aria-hidden="true">
                   {preference === value && <Icon name="check" />}

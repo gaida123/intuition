@@ -1,26 +1,10 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Button, Options, TextField } from '../ui/controls';
-import { Logo, Rings } from '../ui/icons';
 
 type ClaimResponse = 'yes' | 'no' | '';
 type FieldErrors = Partial<Record<'name' | 'business' | 'city' | 'email' | 'claim', string>>;
 
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-
-function JoinFrame({ children }: { children: ReactNode }) {
-  return (
-    <div className="auth">
-      <div className="art" aria-hidden="true">
-        <Rings />
-        <p className="t-head">Built with the people who run Canada’s small food businesses.</p>
-      </div>
-      <div className="side-form">
-        <div className="top"><Logo /></div>
-        <div className="form enter-rise">{children}</div>
-      </div>
-    </div>
-  );
-}
 
 export function Join() {
   const [name, setName] = useState('');
@@ -99,7 +83,7 @@ export function Join() {
   };
 
   return (
-    <JoinFrame>
+    <>
       {submitted ? (
         <>
           <h1 className="t-title">You’re on the list</h1>
@@ -171,6 +155,6 @@ export function Join() {
           <p className="muted">Already using Intuition? <a href="#/">Back to Intuition</a></p>
         </>
       )}
-    </JoinFrame>
+    </>
   );
 }

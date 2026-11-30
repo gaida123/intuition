@@ -42,12 +42,11 @@ function Ticker({ items, dir }: { items: string[][]; dir: 1 | -1 }) {
   );
 }
 
-function Actions({ center }: { center?: boolean }) {
+function Actions() {
   return (
-    <div className={`ld-acts${center ? ' c' : ''}`}>
+    <div className="ld-acts">
       <Button primary onClick={() => navigate('create')}>Create account</Button>
       <a className="link" href="#/join">Join the founding owners list</a>
-      <TextLink onClick={() => navigate('sign-in')}>Sign in</TextLink>
     </div>
   );
 }
@@ -83,7 +82,10 @@ export function Landing() {
     const ro = new ResizeObserver(() => boxes.forEach(fit));
     boxes.forEach((b) => { fit(b); ro.observe(b); });
 
-    const field = new Field($<HTMLCanvasElement>('.ld-field'));
+    const field = new Field($<HTMLCanvasElement>('.ld-field'), {
+      // Glass look: the headline block and the top bar keep their fringes quiet.
+      glass: { quiet: () => [...document.querySelectorAll('.ld-h1, .ld-nav')] },
+    });
 
     if (!mo) {
       // Calm static page: one settled frame, redrawn when the theme or size changes.
@@ -319,8 +321,8 @@ export function Landing() {
       <section className="ld-s7" data-sec="s7">
         <div className="in">
           <h2 className="ld-l">Start your claim</h2>
-          <p className="muted">Create an account with your email. No password needed.</p>
-          <Actions center />
+          <p className="muted">Create an account with your email and fill in your claim at your own pace.</p>
+          <Button primary onClick={() => navigate('create')}>Create account</Button>
         </div>
         <footer className="ld-foot">
           <Logo />

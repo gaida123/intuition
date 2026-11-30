@@ -5,13 +5,19 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Get your business claim filed, tracked and paid." />
-    <link rel="preload" href="/fonts/TWKLausanne-300.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/TWKLausanne-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/TWKLausanne-300_1796063620141.otf" as="font" type="font/otf" crossorigin />
+    <link rel="preload" href="/fonts/TWKLausanne-400_1796063620141.otf" as="font" type="font/otf" crossorigin />
     <title>Intuition</title>
     <script>
-      // Keep the public landing page dark; elsewhere use the saved choice or follow the OS.
+      // Keep the landing page dark; elsewhere use the saved choice or system theme.
       (function () {
         var mq = matchMedia('(prefers-color-scheme: dark)');
+        var preference = function () {
+          try {
+            var saved = localStorage.getItem('intuition-theme');
+            return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'dark';
+          } catch (e) { return 'dark'; }
+        };
         var isLanding = function () {
           var path = location.hash.replace(/^#\/?/, '').split('?')[0];
           return path === '' || path === 'landing';
@@ -21,11 +27,11 @@
             document.documentElement.dataset.theme = 'dark';
             return;
           }
-          var saved = localStorage.getItem('intuition-theme');
-          document.documentElement.dataset.theme = saved || (mq.matches ? 'dark' : 'light');
+          var p = preference();
+          document.documentElement.dataset.theme = p === 'light' ? 'light' : p === 'system' ? (mq.matches ? 'dark' : 'light') : 'dark';
         };
         set();
-        mq.addEventListener('change', set);
+        mq.addEventListener('change', function () { if (preference() === 'system') set(); });
         window.addEventListener('hashchange', set);
       })();
     </script>
