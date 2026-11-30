@@ -9,15 +9,19 @@
     <link rel="preload" href="/fonts/TWKLausanne-400.woff2" as="font" type="font/woff2" crossorigin />
     <title>Intuition</title>
     <script>
-      // Theme before first paint: saved choice, else follow the OS (live until the user picks one).
+      // Theme before first paint: the saved choice (light, dark or system), else dark, the default for everyone.
+      // "system" follows the computer's setting, live.
       (function () {
         var mq = matchMedia('(prefers-color-scheme: dark)');
+        var pref = function () {
+          try { return localStorage.getItem('intuition-theme'); } catch (e) { return null; }
+        };
         var set = function () {
-          var saved = localStorage.getItem('intuition-theme');
-          document.documentElement.dataset.theme = saved || (mq.matches ? 'dark' : 'light');
+          var p = pref();
+          document.documentElement.dataset.theme = p === 'light' ? 'light' : p === 'system' ? (mq.matches ? 'dark' : 'light') : 'dark';
         };
         set();
-        mq.addEventListener('change', set);
+        mq.addEventListener('change', function () { if (pref() === 'system') set(); });
       })();
     </script>
   </head>

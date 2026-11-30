@@ -29,7 +29,7 @@ const html = (el: ReactElement, claim: Claim | null = demoClaim()) =>
 describe('screens', () => {
   it('renders the auth screens', () => {
     expect(html(<CreateAccount />, null)).toContain('Save your claim');
-    expect(html(<SignIn />, null)).toContain('No password needed');
+    expect(html(<SignIn />, null)).toContain('No real email is sent');
     expect(html(<CheckEmail />, null)).toContain('ruben@rubensstore.com');
     expect(html(<Landing />, null)).toContain('Get paid for the days you were closed');
   });

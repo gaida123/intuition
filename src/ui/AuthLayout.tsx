@@ -7,11 +7,12 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { prefersReducedMotion } from '../lib/router';
 import { Field } from '../screens/landing/field';
 import { Logo } from './icons';
+import { ThemeToggle } from './ThemeToggle';
 
-export type AuthRoute = 'create' | 'sign-in' | 'check-email';
+export type AuthRoute = 'create' | 'sign-in' | 'check-email' | 'join';
 
 /** Which mode of the circular plate (MODES.s5) each screen plays: n:4, n:6, n:2. */
-const MODE_INDEX: Record<AuthRoute, number> = { create: 0, 'sign-in': 1, 'check-email': 2 };
+const MODE_INDEX: Record<AuthRoute, number> = { create: 0, 'sign-in': 1, 'check-email': 2, join: 0 };
 
 /** Silver at rest, Mist in the band of light, paper when moving fast. Fixed: the panel is black in both themes. */
 const PANEL_PALETTE = { colours: ['#a7acaf', '#d8e8ec', '#f2f2ee'] as [string, string, string], alpha: [0.55, 0.75, 0.95] as [number, number, number] };
@@ -91,11 +92,12 @@ function SandPanel({ route }: { route: AuthRoute }) {
 
 export function AuthLayout({ route, children }: { route: AuthRoute; children: ReactNode }) {
   return (
-    <div className="auth" data-theme="dark">
+    <div className="auth">
       <SandPanel route={route} />
       <div className="side-form">
         <div className="top">
           <Logo />
+          <ThemeToggle />
         </div>
         <div className="form enter-rise" key={route}>
           {children}

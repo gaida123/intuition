@@ -51,7 +51,7 @@ export function SignIn() {
   return (
     <>
       <h1 className="t-title">Sign in</h1>
-      <p className="muted">Fictional demo only. No password needed, and no real email is sent. Do not upload real documents or personal information.</p>
+      <p className="muted">Fictional demo only. No real email is sent. Do not upload real documents or personal information.</p>
       <form className="stack" style={{ gap: 24 }} onSubmit={submit} noValidate>
         <TextField label="Email" type="email" value={email} onChange={(v) => { setEmail(v); setError(''); }} autoComplete="email" inputMode="email" error={error} />
         <div>

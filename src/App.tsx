@@ -80,12 +80,11 @@ function Routes() {
   if (target) return null;
 
   if (path === '' || path === 'landing') return <Landing />;
-  if (path === 'join') return <Join />;
   // One layout for the three start screens, so the sand panel keeps running between them.
-  if (path === 'create' || path === 'sign-in' || path === 'check-email') {
+  if (path === 'join' || path === 'create' || path === 'sign-in' || path === 'check-email') {
     return (
       <AuthLayout route={path}>
-        {path === 'create' ? <CreateAccount /> : path === 'sign-in' ? <SignIn /> : <CheckEmail />}
+        {path === 'join' ? <Join /> : path === 'create' ? <CreateAccount /> : path === 'sign-in' ? <SignIn /> : <CheckEmail />}
       </AuthLayout>
     );
   }

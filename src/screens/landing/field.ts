@@ -4,6 +4,9 @@
 // both work. Pass a host element to size the plate to that element instead (the start screens' brand panel), and a
 // fixed palette to draw in set colours.
 
+import { prefersReducedMotion } from '../../lib/router';
+import { Glass, glassSupported } from './glass';
+
 type Square = [number, number, number];
 type Circle = { c: 1; n: number; k: number };
 type Mode = Square | Circle;
@@ -22,6 +25,8 @@ export const MODES: Record<Section, Mode[]> = {
 // Grains by state: resting, in the passing band of light, moving fast.
 const COLOURS = ['--stroke-control', '--chart-highlight', '--text-primary'];
 const ALPHA = [0.4, 0.55, 0.8];
+/** The glass fades in between these distances from the lens (1 = the middle of a screen edge). */
+const GLASS_FROM = 0.55, GLASS_TO = 1.15;
 const MAX_DPR = 1.5;
 const MAX_GRAINS = 14000;
 const MAX_GRAINS_PHONE = 5000;
@@ -43,6 +48,12 @@ export interface FieldOptions {
    * into a wake. A resting pointer exerts no force; friction and the plate then settle the sand back.
    */
   touch?: 'scatter' | 'body';
+  /**
+   * Look at the sand through thick glass (screens/landing/glass.ts): two depth layers, spectral fringes, glass edge.
+   * `quiet` returns the elements whose area should keep fringes quiet (headline, buttons, top bar).
+   * Falls back to flat 2D sand when WebGL2 is missing.
+   */
+  glass?: { quiet?: () => Element[] };
 }
 
 /** Fingertip contact for touch: 'body'. Lengths in px, velocities in px per step. */
@@ -86,10 +97,33 @@ export class Field {
   running = false;
   opts: FieldOptions;
   private ro: ResizeObserver | null = null;
+  /** Glass pass. When set, the canvas belongs to WebGL and grains are drawn into the two layers below. */
+  private glass: Glass | null = null;
+  private near: HTMLCanvasElement | null = null;
+  private far: HTMLCanvasElement | null = null;
+  private flat: HTMLCanvasElement | null = null;
+  private flatCtx: CanvasRenderingContext2D | null = null;
+  private nearCtx: CanvasRenderingContext2D | null = null;
+  private farCtx: CanvasRenderingContext2D | null = null;
+  /** Depth per grain, kept for its life: 1 near layer (about 30%), 0 far layer. */
+  private z = new Uint8Array(0);
+  private lens: [number, number] = [0.5, 0.45];
+  private slowFor = 0;
+  private slow = false;
+  private dpr = 1;
 
   constructor(cv: HTMLCanvasElement, opts: FieldOptions = {}) {
     this.cv = cv;
     this.opts = opts;
+    if (opts.glass && glassSupported()) {
+      this.glass = new Glass(cv);
+      this.near = document.createElement('canvas');
+      this.far = document.createElement('canvas');
+      this.nearCtx = this.near.getContext('2d');
+      this.farCtx = this.far.getContext('2d');
+      this.flat = document.createElement('canvas');
+      this.flatCtx = this.flat.getContext('2d');
+    }
     this.fit(true);
     if (opts.host) {
       // Follow the host's size. A paused plate (reduced motion, hidden tab) is settled again so it never shows stretched.
@@ -111,14 +145,24 @@ export class Field {
     this.h = h;
     this.cv.width = Math.round(w * d);
     this.cv.height = Math.round(h * d);
-    this.ctx = this.cv.getContext('2d');
-    this.ctx?.setTransform(d, 0, 0, d, 0, 0);
+    this.dpr = d;
+    if (this.glass) {
+      for (const [l, c] of [[this.near, this.nearCtx], [this.far, this.farCtx], [this.flat, this.flatCtx]] as const) {
+        l!.width = this.cv.width;
+        l!.height = this.cv.height;
+        c?.setTransform(d, 0, 0, d, 0, 0);
+      }
+    } else {
+      this.ctx = this.cv.getContext('2d');
+      this.ctx?.setTransform(d, 0, 0, d, 0, 0);
+    }
     const cap = w < 860 ? (this.opts.maxGrainsPhone ?? MAX_GRAINS_PHONE) : (this.opts.maxGrains ?? MAX_GRAINS);
     const N = Math.min(cap, Math.round((w * h) / 80));
     if (N !== this.N) {
       this.N = N;
       this.p = new Float32Array(N * 2);
       this.v = new Float32Array(N * 2);
+      this.z = Uint8Array.from({ length: N }, () => (Math.random() < 0.3 ? 1 : 0));
       this.scatter();
     }
     return true;
@@ -279,7 +323,85 @@ export class Field {
     }
   }
 
+  /**
+   * Glass pass: grains go to a near and a far layer, then one WebGL pass splits the light. Only toward the screen's
+   * edges: in the middle the sand is drawn flat, as it always was, and the glass fades in from there outward.
+   */
+  private drawGlass() {
+    const gl = this.glass, nc = this.nearCtx, fc = this.farCtx, lc = this.flatCtx;
+    if (!gl || !gl.ok || !nc || !fc || !lc) return;
+    const { p, v, N, w, h, z } = this;
+    const still = prefersReducedMotion();
+    // The lens eases toward the pointer (at most 12% of the viewport, 0.05 per frame); none on touch or when still.
+    const rest: [number, number] = [0.5, 0.45];
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    let tx = rest[0], ty = rest[1];
+    if (!still && !coarse && this.px > -1e3) {
+      tx = rest[0] + Math.max(-0.12, Math.min(0.12, this.px / w - rest[0]));
+      ty = rest[1] + Math.max(-0.12, Math.min(0.12, this.py / h - rest[1]));
+    }
+    this.lens[0] += (tx - this.lens[0]) * 0.05;
+    this.lens[1] += (ty - this.lens[1]) * 0.05;
+    const [cx, cy] = this.lens;
+
+    nc.clearRect(0, 0, w, h);
+    fc.clearRect(0, 0, w, h);
+    lc.clearRect(0, 0, w, h);
+    const T = (performance.now() - this.t0) / 1000;
+    const beat = Math.pow(Math.max(0, Math.sin(T * Math.PI * 1.25)), 6);
+    const lx = w * (0.5 + 0.55 * Math.sin(T * 0.13)), ly = h * (0.5 + 0.45 * Math.cos(T * 0.09)), LR = Math.max(w, h) * 0.7;
+    const al = this.alpha * this.dim;
+    // Flat: 1.4px at the usual alphas (the middle). Near: 1.8px, sharp and bright. Far: 1.2px, dimmer (0.55, or 0.8
+    // when moving). All follow the same plate. A grain is drawn only where its layer shows (same ramp as the shader).
+    const FLAT = ALPHA, NEAR = [0.7, 0.85, 1], FAR = [0.55, 0.55, 0.8];
+    const lb: number[][] = [[], [], []], nb: number[][] = [[], [], []], fb: number[][] = [[], [], []];
+    for (let i = 0; i < N; i++) {
+      const j = 2 * i, x = p[j], y = p[j + 1], sp = Math.abs(v[j]) + Math.abs(v[j + 1]);
+      const ld = 1 - Math.min(1, Math.hypot(x - lx, y - ly) / LR);
+      const b = sp > 1.2 ? 2 : ld > 0.55 ? 1 : 0;
+      const d = Math.hypot((x / w - cx) * 2, (y / h - cy) * 2);
+      if (d < GLASS_TO + 0.05) lb[b].push(x, y);
+      if (d > GLASS_FROM - 0.05) (z[i] ? nb : fb)[b].push(x, y);
+    }
+    nc.fillStyle = fc.fillStyle = lc.fillStyle = '#fff';
+    for (let b = 0; b < 3; b++) {
+      lc.globalAlpha = FLAT[b] * al;
+      for (let k = 0; k < lb[b].length; k += 2) lc.fillRect(lb[b][k], lb[b][k + 1], 1.4, 1.4);
+      nc.globalAlpha = NEAR[b] * al;
+      for (let k = 0; k < nb[b].length; k += 2) nc.fillRect(nb[b][k], nb[b][k + 1], 1.8, 1.8);
+      fc.globalAlpha = FAR[b] * al;
+      for (let k = 0; k < fb[b].length; k += 2) fc.fillRect(fb[b][k], fb[b][k + 1], 1.2, 1.2);
+    }
+    nc.globalAlpha = fc.globalAlpha = lc.globalAlpha = 1;
+
+    const base = still ? 0.6 : w < 860 ? 0.7 : 1;
+    const quiet = (this.opts.glass?.quiet?.() ?? []).map((el) => {
+      const r = el.getBoundingClientRect();
+      return [r.left, r.top, r.right, r.bottom] as [number, number, number, number];
+    });
+    gl.render(this.near!, this.far!, this.flat!, {
+      k: this.slow ? base * 0.5 : base,
+      beat: still ? 0 : Math.min(1, beat + this.boost),
+      lens: this.lens,
+      // The far layer shifts a little against the lens, so moving the mouse feels like tilting glass.
+      par: [-(this.lens[0] - rest[0]) * 0.02, -(this.lens[1] - rest[1]) * 0.02],
+      ink: glassInk(this.cv),
+      quiet,
+      blur: !this.slow,
+      from: GLASS_FROM,
+      to: GLASS_TO,
+    }, this.dpr);
+  }
+
+  /** Called each frame with the real frame time: over 20ms for 2s, the glass drops to half strength and the far blur. */
+  private watch(ms: number) {
+    if (this.slow || !this.glass) return;
+    this.slowFor = ms > 20 ? this.slowFor + ms : 0;
+    if (this.slowFor > 2000) this.slow = true;
+  }
+
   draw() {
+    if (this.glass) return this.drawGlass();
     const c = this.ctx;
     if (!c) return;
     const { p, v, N, w, h } = this;
@@ -328,6 +450,7 @@ export class Field {
   private loop = (n: number) => {
     if (!this.running) return;
     const dt = Math.min(0.05, (n - this.last) / 1000);
+    this.watch(n - this.last);
     this.last = n;
     if (!this.opts.host) this.fit();
     this.dim += (this.dimT - this.dim) * Math.min(1, dt * 4);
@@ -352,5 +475,25 @@ export class Field {
     this.stop();
     this.ro?.disconnect();
     this.ro = null;
+    this.glass?.destroy();
+    this.glass = null;
   }
+}
+
+/** The grain colour at full coverage, from the theme's text colour. */
+const inkCache = new Map<string, [number, number, number]>();
+function glassInk(cv: HTMLElement): [number, number, number] {
+  const raw = getComputedStyle(cv).getPropertyValue('--text-primary').trim();
+  let c = inkCache.get(raw);
+  if (!c) {
+    const m = /^#([0-9a-f]{6})$/i.exec(raw);
+    const rgb = /rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(raw);
+    c = m
+      ? [parseInt(m[1].slice(0, 2), 16) / 255, parseInt(m[1].slice(2, 4), 16) / 255, parseInt(m[1].slice(4, 6), 16) / 255]
+      : rgb
+        ? [+rgb[1] / 255, +rgb[2] / 255, +rgb[3] / 255]
+        : [0.95, 0.95, 0.93];
+    inkCache.set(raw, c);
+  }
+  return c;
 }
