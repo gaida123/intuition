@@ -3,8 +3,8 @@
    Fonts: TWK Lausanne is licensed. Load it from your own private asset path.
    Never commit the .otf files to a public repo or serve them from a public CDN. */
 
-@font-face { font-family: "TWK Lausanne"; font-weight: 300; font-style: normal; font-display: swap; src: url("/fonts/TWKLausanne-300.woff2") format("woff2"), url("/fonts/TWKLausanne-300.otf") format("opentype"); }
-@font-face { font-family: "TWK Lausanne"; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/TWKLausanne-400.woff2") format("woff2"), url("/fonts/TWKLausanne-400.otf") format("opentype"); }
+@font-face { font-family: "TWK Lausanne"; font-weight: 300; font-style: normal; font-display: swap; src: url("/fonts/TWKLausanne-300_1796063620141.otf") format("opentype"); }
+@font-face { font-family: "TWK Lausanne"; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/TWKLausanne-400_1796063620141.otf") format("opentype"); }
 
 :root {
   color-scheme: light;
