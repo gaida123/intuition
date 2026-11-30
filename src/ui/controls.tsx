@@ -13,12 +13,13 @@ type BtnProps = {
   width?: 160 | 184 | 'full';
   type?: 'button' | 'submit';
   ariaLabel?: string;
+  disabled?: boolean;
 };
 
-export function Button({ children, onClick, primary, inverse, width, type = 'button', ariaLabel }: BtnProps) {
+export function Button({ children, onClick, primary, inverse, width, type = 'button', ariaLabel, disabled }: BtnProps) {
   const cls = ['btn', primary && 'primary', inverse && 'inverse', width === 'full' ? 'full' : width ? `w${width}` : ''].filter(Boolean).join(' ');
   return (
-    <button type={type} className={cls} onClick={onClick} aria-label={ariaLabel}>
+    <button type={type} className={cls} onClick={onClick} aria-label={ariaLabel} disabled={disabled}>
       {children}
     </button>
   );

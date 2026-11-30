@@ -101,4 +101,14 @@ describe('screens', () => {
     expect(html(<Sent />, sent)).toContain('follow up on Dec 13');
     expect(html(<Tracking />, sent)).toContain('Waiting for Coastal Mutual to confirm they have your claim');
   });
+  it('does not claim the insurer received a real Gmail demo send', () => {
+    const sent = {
+      ...demoClaim(), sentOn: '2026-11-29',
+      emailDelivery: { recipient: 'connected@example.invalid', messageId: 'test-message', sentAt: '2026-11-30T00:00:00Z' },
+    };
+    expect(html(<Sent />, sent)).toContain('Demo email sent');
+    expect(html(<Sent />, sent)).toContain('Nothing was sent to Coastal Mutual or your adjuster.');
+    expect(html(<Tracking />, sent)).toContain('Nothing was sent to an insurer.');
+    expect(html(<Package />, sent)).toContain('Demo PDF emailed to connected@example.invalid.');
+  });
 });

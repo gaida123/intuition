@@ -1,6 +1,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import pg from 'pg';
+import { claimEmailRoutes } from './claim-email.js';
 
 export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const secret = process.env.SESSION_SECRET;
@@ -53,6 +54,7 @@ function claimValid(data: unknown, email: string): boolean {
 
 export function persistenceRoutes() {
   const router = express.Router();
+  router.use('/claim-email', requireDemo, claimEmailRoutes(pool, (req) => ownerKey((req as DemoRequest).demo!)));
   router.post('/demo-session', (req, res) => {
     const email = normalEmail(req.body?.email);
     if (!validEmail(email)) { res.status(400).json({ error: 'invalid_email' }); return; }
@@ -74,7 +76,10 @@ export function persistenceRoutes() {
     const data = req.body?.data;
     if (!claimValid(data, req.demo!.email)) { res.status(400).json({ error: 'invalid_claim' }); return; }
     const result = await pool.query(
-      'INSERT INTO claims (owner_email, data) VALUES ($1, $2) ON CONFLICT (owner_email) DO UPDATE SET data = EXCLUDED.data, updated_at = now() RETURNING id, updated_at',
+      `INSERT INTO claims (owner_email, data) VALUES ($1, $2) ON CONFLICT (owner_email) DO UPDATE SET data =
+        CASE WHEN claims.data->'emailDelivery'->>'messageId' IS NOT NULL
+        THEN EXCLUDED.data || jsonb_build_object('sentOn', claims.data->'sentOn', 'stage', claims.data->'stage', 'emailDelivery', claims.data->'emailDelivery')
+        ELSE EXCLUDED.data END, updated_at = now() RETURNING id, updated_at`,
       [ownerKey(req.demo!), JSON.stringify(data)],
     );
     res.json(result.rows[0]);

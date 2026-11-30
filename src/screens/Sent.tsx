@@ -23,9 +23,11 @@ export function Sent() {
       <PageHeader title="Claim sent" />
       <section className="sentcard">
         <div className="tx">
-          <h2 className="t-title">Sent to {insurer}</h2>
+          <h2 className="t-title">{claim.emailDelivery ? 'Demo email sent' : `Sent to ${insurer}`}</h2>
           <p style={{ maxWidth: 520 }}>
-            {who} gets your claim package by email {sentOn === totals.today ? `today, ${day(sentOn)}` : `on ${day(sentOn)}`}. We tell you when they confirm they received it. If nothing arrives, we remind you to follow up on {day(reminder)}.
+            {claim.emailDelivery
+              ? `Gmail accepted your claim-package PDF for ${claim.emailDelivery.recipient}. Check that inbox for delivery. Nothing was sent to ${insurer} or your adjuster. Insurer tracking, reminders and follow-ups remain simulated.`
+              : `${who} gets your claim package by email ${sentOn === totals.today ? `today, ${day(sentOn)}` : `on ${day(sentOn)}`}. We tell you when they confirm they received it. If nothing arrives, we remind you to follow up on ${day(reminder)}.`}
           </p>
           <div className="row" style={{ gap: 24, flexWrap: 'wrap' }}>
             <Button primary onClick={() => navigate('tracking')}>See where your claim is</Button>
@@ -59,7 +61,7 @@ export function Tracking() {
   const at = STAGES.findIndex((s) => s.key === claim.stage);
 
   const NOW: Record<TrackingStage, string> = {
-    sent: `Waiting for ${insurer} to confirm they have your claim`,
+    sent: claim.emailDelivery ? 'Demo email sent to the connected Gmail inbox' : `Waiting for ${insurer} to confirm they have your claim`,
     received: `${insurer} has your claim`,
     review: `${insurer} is reviewing your claim`,
     decision: `${insurer} has made a decision`,
@@ -82,7 +84,9 @@ export function Tracking() {
           <p className="muted">Now</p>
           <h2 className="t-head">{NOW[claim.stage]}</h2>
           <p className="muted">
-            Sent {day(sentOn)} to {adjuster}.{claim.stage === 'sent' ? ` If you hear nothing by ${day(reminder)}, we’ll remind you to follow up.` : ''}
+            {claim.emailDelivery
+              ? `Gmail accepted the PDF for ${claim.emailDelivery.recipient}. Nothing was sent to an insurer. The stages and follow-ups below remain a simulation.`
+              : `Sent ${day(sentOn)} to ${adjuster}.${claim.stage === 'sent' ? ` If you hear nothing by ${day(reminder)}, we’ll remind you to follow up.` : ''}`}
           </p>
         </div>
         <ol className="prog" style={{ listStyle: 'none', margin: 0, padding: 0 }} aria-label="Claim stages">

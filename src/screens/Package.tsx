@@ -1,8 +1,8 @@
 // Claim package: what still blocks sending, what is in the package, and the final block that sends it.
 // Nothing goes to the insurer without the owner ticking "I confirm these details are true".
 
-import { useState } from 'react';
-import { addDays } from '../lib/dates';
+import { useRef, useState } from 'react';
+import { claimEmailRecipient, emailClaim } from '../lib/claim-email';
 import { downloadPackage } from '../lib/download';
 import { count, day, firstName, money, moneyWhole, shortInsurer } from '../lib/format';
 import { navigate } from '../lib/router';
@@ -20,6 +20,10 @@ export function Package() {
   const confirm = useOverlay();
   const [ticked, setTicked] = useState(false);
   const [showError, setShowError] = useState(false);
+  const [recipient, setRecipient] = useState('');
+  const [sendError, setSendError] = useState('');
+  const [sending, setSending] = useState(false);
+  const sendingRef = useRef(false);
   const insurer = shortInsurer(claim.policy.insurer) || 'your insurer';
   const p = claim.policy;
   const n = totals.receiptsToReview;
@@ -40,13 +44,30 @@ export function Package() {
     }
   };
 
-  const send = () => {
-    if (!ticked) return setShowError(true);
-    update((c) => ({ ...c, sentOn: totals.today, stage: 'sent' }));
-    confirm.close(() => navigate('sent'));
+  const review = () => {
+    setTicked(false); setShowError(false); setSendError(''); setRecipient('');
+    confirm.open(true);
+    void claimEmailRecipient(claim.owner.email).then((config) => setRecipient(config.recipient)).catch((error) => {
+      setSendError(error instanceof Error ? error.message : 'Could not connect to Gmail. Try again.');
+    });
   };
 
-  const reminder = addDays(totals.today, FOLLOW_UP_DAYS);
+  const send = async () => {
+    if (!ticked) return setShowError(true);
+    if (sendingRef.current || !recipient) return;
+    sendingRef.current = true;
+    setSending(true); setSendError('');
+    try {
+      const result = await emailClaim(claim, recipient);
+      update((c) => ({ ...c, sentOn: result.sentOn, stage: 'sent', emailDelivery: result.delivery }));
+      confirm.close(() => navigate('sent'));
+    } catch (error) {
+      setSendError(error instanceof Error ? error.message : 'Could not confirm delivery. Check Gmail Sent before retrying.');
+    } finally {
+      sendingRef.current = false;
+      setSending(false);
+    }
+  };
 
   return (
     <>
@@ -141,7 +162,8 @@ export function Package() {
           </div>
         </div>
         <div className="col">
-          <h2 className="t-head">Sends to {insurer}</h2>
+          <h2 className="t-head">Demo email to the connected Gmail inbox</h2>
+          <p>No email is sent to {insurer} or your adjuster.</p>
           <div className="rows">
             <div className="r"><span>Adjuster</span><span>{claim.adjuster.name || 'Not assigned yet'}</span></div>
             <div className="r"><span>Claim number</span><span>{claim.claimNumber || 'Not assigned yet'}</span></div>
@@ -150,7 +172,7 @@ export function Package() {
           </div>
           {sent ? (
             <>
-              <p>Sent {day(claim.sentOn!)}. Anything you add now goes as a follow-up.</p>
+              <p>{claim.emailDelivery ? `Demo PDF emailed to ${claim.emailDelivery.recipient}.` : `Demo marked sent ${day(claim.sentOn!)}; no Gmail delivery is recorded.`} Follow-ups remain simulated.</p>
               <div>
                 <Button inverse onClick={() => navigate('tracking')}>See where your claim is</Button>
               </div>
@@ -159,7 +181,7 @@ export function Package() {
             <>
               <p>Everything is ready to send.</p>
               <div>
-                <Button inverse onClick={() => { setTicked(false); setShowError(false); confirm.open(true); }}>Review and send</Button>
+                <Button inverse onClick={review}>Review and send</Button>
               </div>
             </>
           ) : (
@@ -171,17 +193,19 @@ export function Package() {
       {confirm.isOpen && (
         <Dialog
           title="Send your claim"
-          caption={`${insurer[0].toUpperCase()}${insurer.slice(1)} usually confirms receipt by email. If nothing arrives, we remind you to follow up on ${day(reminder)}.`}
+          caption="This sends a real email with the claim-package PDF only to the connected Gmail inbox. This is fictional demo data; nothing is sent to an insurer."
           closing={confirm.closing}
-          onClose={() => confirm.close()}
+          onClose={() => { if (!sendingRef.current) confirm.close(); }}
           footer={
             <>
-              <Button width={160} onClick={() => confirm.close()}>Cancel</Button>
-              <Button primary width={160} onClick={send}>Send claim</Button>
+              <Button width={160} disabled={sending} onClick={() => confirm.close()}>Cancel</Button>
+              <Button primary width={160} disabled={sending || !recipient} onClick={() => void send()}>{sending ? 'Sending' : 'Send claim'}</Button>
             </>
           }
         >
-          <div className="r"><span className="muted">To</span><span>{[claim.adjuster.name, insurer].filter(Boolean).join(', ')}</span></div>
+          <div className="r"><span className="muted">To</span><span>{recipient || (sendError ? 'Gmail unavailable' : 'Checking connected Gmail')}</span></div>
+          <p className="muted">Attachment: intuition-demo-claim-package.pdf</p>
+          {sendError && <p className="err" role="alert">{sendError}</p>}
           <div className="r"><span className="muted">Claim</span><span>{[claim.claimNumber, p.number && `policy ${p.number}`].filter(Boolean).join(', ') || 'Not assigned yet'}</span></div>
           <div className="r" style={{ borderBottom: 0 }}><span className="muted">Total claim</span><span>{money(totals.totalClaimedCents)}</span></div>
           <div style={{ padding: '12px 0 20px' }}>

@@ -38,6 +38,16 @@ beforeEach(() => {
 });
 
 describe('fictional demo persistence access and validation', () => {
+  it('requires a signed session before exposing Gmail configuration or sending', async () => {
+    expect((await fetch(`${base}/api/claim-email`)).status).toBe(401);
+    expect((await fetch(`${base}/api/claim-email`, { method: 'POST' })).status).toBe(401);
+  });
+  it('rejects cross-origin Gmail sends before contacting the connector', async () => {
+    const response = await fetch(`${base}/api/claim-email`, {
+      method: 'POST', headers: { cookie, Origin: 'https://unrelated.example.invalid' },
+    });
+    expect(response.status).toBe(403);
+  });
   it('requires a signed browser session', async () => {
     const response = await fetch(`${base}/api/claim?email=ruben%40rubensstore.com`);
     expect(response.status).toBe(401);

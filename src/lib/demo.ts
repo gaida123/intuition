@@ -98,6 +98,7 @@ export function demoClaim(): Claim {
     setupStep: 0,
     sentOn: null,
     stage: 'sent',
+    emailDelivery: null,
     followUps: [],
     demoToday: data.today,
   };
@@ -140,6 +141,7 @@ export function emptyClaim(name: string, email: string): Claim {
     sentOn: null,
     stage: 'sent',
     followUps: [],
+    emailDelivery: null,
   };
 }
 

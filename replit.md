@@ -22,3 +22,10 @@ applies the development schema to production. Do not run schema DDL at startup.
 Document reading is sample-only and uses SHA-256 over the original sample bytes.
 Unknown files require manual entry. Do not restore AI setup guidance or request
 personal API keys for this demo.
+
+"Send claim" uses the Replit Gmail connector only. The user approved demo sends
+only to the connected Gmail inbox, never arbitrary recipients or adjusters.
+Keep the recipient visible before confirmation, enforce send limits and duplicate
+protection on the server, and mark a claim sent only after Gmail accepts it.
+Claim PDFs are generated in the browser and sent directly; do not add bucket storage.
+Insurer tracking, follow-ups and reminders remain simulated.

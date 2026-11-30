@@ -78,7 +78,8 @@ npm run lint     # oxlint (fast-refresh export warnings are expected)
 ## Not done yet
 
 - Real passwordless auth and storage (PRD A1 to A4): swap `store.tsx` and `files.ts` for Supabase. **`supabase/schema.sql` still describes the old data model** and needs updating to `src/types.ts` first.
-- Sending really emails nothing: Send answer, Send claim and follow-ups only record the action.
+- Send claim emails a demo PDF only to the connected Gmail inbox after confirmation.
+  Send answer and follow-ups still only record simulated actions.
 - How insurer requests arrive (PRD R4) is undecided; requests come from the demo data only.
 - Tracking stages can't be changed by the owner yet (PRD T1); reminders (N1) aren't sent.
 - Status colours (ok, warning, info) are pending brand owner sign-off.

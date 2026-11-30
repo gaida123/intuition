@@ -1,3 +1,6 @@
+-- Legacy reference only. The current PostgreSQL claims.data JSONB record also
+-- carries optional emailDelivery (recipient, messageId, sentAt) after Gmail accepts
+-- a demo send. See server/schema.sql for the active claims and send-ledger schema.
 -- Intuition: Supabase schema for when the prototype moves off browser storage.
 -- Mirrors src/types.ts. Money is always integer cents. Run in the Supabase SQL editor.
 

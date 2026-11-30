@@ -42,7 +42,17 @@ Reset removes that browser's claim from PostgreSQL and localStorage.
 2. **Setup, 7 steps.** Every field is filled from the demo. Review shows $38,684.50 claimed so far. Click **Open my workspace**.
 3. **Dashboard.** $16,000 of $38,684.50 claimed, the lost income chart (hover it), and Key dates (click a row).
 4. **Claim package.** Two things block sending. Open the request and send the answer, then review the 3 receipts (type a total for receipt-0412). Every total updates as you go.
-5. **Review and send.** Tick the box and send. Tracking shows where the claim is. Record a payment and watch the dashboard change.
+5. **Review and send.** The confirmation shows the connected Gmail inbox and the PDF attachment. Tick the box and send a real demo email only to that inbox, never to the fictional adjuster or insurer. The app marks the claim sent only after Gmail accepts it. Tracking, follow-ups and reminders remain simulated. Record a payment and watch the dashboard change.
+
+### Gmail demo sending
+
+Connect one Gmail account through Replit's Gmail connector. No API keys or other
+email providers are used. The server derives and enforces the recipient from the
+connected account; browser-supplied recipient addresses are rejected. Demo sends
+are limited across the whole app to one per minute and three per rolling 24 hours.
+The PostgreSQL send ledger prevents duplicate sends, including after refresh or
+an uncertain Gmail response. Resetting a demo claim does not reset that limit.
+The generated claim-package PDF is sent directly and is not saved to a bucket.
 
 ## Try the sample files
 

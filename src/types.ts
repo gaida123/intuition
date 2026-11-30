@@ -135,6 +135,8 @@ export interface Claim {
   setupStep: number | null;
   sentOn: string | null;
   stage: TrackingStage;
+  /** Actual Gmail acceptance for a demo email, never proof of insurer receipt. */
+  emailDelivery?: { recipient: string; messageId: string; sentAt: string } | null;
   followUps: string[];
   /** Fixed "today" for the demo so its story always reads the same. */
   demoToday?: string;
