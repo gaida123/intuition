@@ -131,10 +131,13 @@ textarea.inp:focus { padding: 11px; }
 .kv .v .inp { max-width: 360px; }
 
 /* Auth */
-.auth { display: flex; min-height: 100vh; }
-.auth .art { width: var(--auth-art-width); flex: none; background: var(--surface-selected); position: relative; overflow: hidden; }
-.auth .art .rings { position: absolute; left: -330px; top: -80px; width: 880px; height: 880px; }
-.auth .art p { position: absolute; left: 64px; bottom: 96px; width: 440px; max-width: calc(100% - 96px); color: var(--action-primary); }
+.auth { display: flex; min-height: 100vh; background: var(--surface-canvas); color: var(--text-primary); }
+/* The live sand panel: black in every theme, the sand fills it, no copy on top. */
+.auth .art {
+  width: var(--auth-art-width); flex: none; align-self: flex-start; position: sticky; top: 0; height: 100vh;
+  overflow: hidden; background: var(--palette-near-black);
+}
+.auth .art .sand { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .auth .side-form { flex: 1; display: flex; flex-direction: column; align-items: center; }
 .auth .top { align-self: stretch; padding: 24px 40px; }
 .auth .form { width: var(--auth-column); max-width: calc(100% - 32px); display: flex; flex-direction: column; gap: 24px; margin: auto 0; padding: 96px 0 80px; }

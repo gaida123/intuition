@@ -16,6 +16,7 @@ import { Payments } from './screens/Payments';
 import { Requests } from './screens/Requests';
 import { Sent, Tracking } from './screens/Sent';
 import { Setup } from './screens/Setup';
+import { AuthLayout } from './ui/AuthLayout';
 import { Toast } from './ui/Toast';
 import { Workspace, type NavKey } from './ui/Workspace';
 import type { Claim } from './types';
@@ -80,9 +81,14 @@ function Routes() {
 
   if (path === '' || path === 'landing') return <Landing />;
   if (path === 'join') return <Join />;
-  if (path === 'create') return <CreateAccount />;
-  if (path === 'sign-in') return <SignIn />;
-  if (path === 'check-email') return <CheckEmail />;
+  // One layout for the three start screens, so the sand panel keeps running between them.
+  if (path === 'create' || path === 'sign-in' || path === 'check-email') {
+    return (
+      <AuthLayout route={path}>
+        {path === 'create' ? <CreateAccount /> : path === 'sign-in' ? <SignIn /> : <CheckEmail />}
+      </AuthLayout>
+    );
+  }
   if (path.startsWith('setup/')) {
     return <Setup step={path.slice(6) as (typeof SETUP_PATHS)[number]} returnTo={query.get('return')} />;
   }
