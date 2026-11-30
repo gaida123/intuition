@@ -79,8 +79,8 @@ export function LostIncomeChart({ daily, closedFrom, closedTo }: { daily: SalesD
         <svg role="img" aria-label={label} viewBox={`0 0 ${w} ${H}`} preserveAspectRatio="none">
           <defs>
             <linearGradient id="missed-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" style={{ stopColor: 'var(--chart-highlight)' }} stopOpacity=".32" />
-              <stop offset="1" style={{ stopColor: 'var(--chart-highlight)' }} stopOpacity=".04" />
+              <stop offset="0" style={{ stopColor: 'var(--chart-missed-top)' }} />
+              <stop offset="1" style={{ stopColor: 'var(--chart-missed-bottom)' }} />
             </linearGradient>
           </defs>
           <g fontSize="12" style={{ fill: 'var(--text-secondary)' }} fontFamily="inherit">

@@ -42,6 +42,10 @@
   --chart-highlight: #214352;    /* missed sales fill, closed bar, Today line */
   --chart-context: #3d4142;      /* timeline markers */
   --chart-grid: rgba(167, 172, 175, 0.48); /* silver at 48%, 0.5px */
+  /* Lost income "sales you missed" area and its legend swatch (not tokens in Figma; from the theme switch PRD) */
+  --chart-missed-top: rgba(33, 67, 82, 0.32);     /* Deep blue 32% */
+  --chart-missed-bottom: rgba(33, 67, 82, 0.04);  /* Deep blue 4% */
+  --chart-missed-swatch: rgba(33, 67, 82, 0.32);
 
   /* Status tones (only inside pills and the receipts badge) */
   --status-ok-bg: #e1ece3;      --status-ok-fg: #28533d;
@@ -94,7 +98,8 @@
 
 /* Dark theme: colours from the Figma "Dark mode / Main flow" frames.
    index.html sets data-theme before first paint (saved choice, else the OS setting). */
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+[data-theme='dark'] {
   color-scheme: dark;
 
   --surface-canvas: #080808;
@@ -119,6 +124,9 @@
   --chart-highlight: #d8e8ec;
   --chart-context: #a7acaf;      /* not in Figma: silver */
   --chart-grid: rgba(167, 172, 175, 0.24);
+  --chart-missed-top: rgba(216, 232, 236, 0.3);     /* Mist 30% */
+  --chart-missed-bottom: rgba(216, 232, 236, 0.04); /* Mist 4% */
+  --chart-missed-swatch: rgba(216, 232, 236, 0.4);  /* Mist 40% */
 
   --status-ok-bg: #28533d;      --status-ok-fg: #e1ece3;
   --status-warning-bg: #654711; --status-warning-fg: #f6e8ca;

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { navigate, prefersReducedMotion } from '../lib/router';
+import { switchTheme, useTheme } from '../lib/theme';
 import { useClaim } from '../lib/store';
 import { Icon, Logo, type IconName } from './icons';
 
@@ -16,19 +17,32 @@ const NAV: { key: NavKey; label: string; icon: IconName }[] = [
   { key: 'details', label: 'Claim details', icon: 'shield' },
 ];
 
-export function ThemeToggle() {
-  // index.html sets data-theme before first paint
-  const [dark, setDark] = useState(() => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark');
-  const toggle = () => {
-    const next = dark ? 'light' : 'dark';
-    localStorage.setItem('intuition-theme', next);
-    document.documentElement.dataset.theme = next;
-    setDark(!dark);
-  };
+/** The light and dark toggle beside the sidebar logo. The new theme grows out of the button (lib/theme.ts). */
+function ThemeToggle({ email }: { email: string }) {
+  const theme = useTheme();
+  const [said, setSaid] = useState('');
+  const dark = theme === 'dark';
   return (
-    <button type="button" className="theme-tg" aria-label="Dark mode" aria-pressed={dark} onClick={toggle}>
-      <Icon name={dark ? 'sun' : 'moon'} />
-    </button>
+    <>
+      <button
+        type="button"
+        className="theme-tg"
+        aria-label="Dark mode"
+        aria-pressed={dark}
+        title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          const next = dark ? 'light' : 'dark';
+          switchTheme(next, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, email);
+          setSaid(next === 'dark' ? 'Dark mode on' : 'Light mode on');
+        }}
+      >
+        <Icon name={dark ? 'sun' : 'moon'} />
+      </button>
+      <p className="sr-only" role="status" aria-live="polite">
+        {said}
+      </p>
+    </>
   );
 }
 
@@ -56,7 +70,7 @@ function BusinessMenu({ name, onSignOut }: { name: string; onSignOut: () => void
   }, [open]);
   return (
     <div className="acctw" ref={wrap}>
-      <button ref={btn} type="button" className="acct" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button ref={btn} type="button" className="acct" aria-expanded={open} aria-controls="business-menu" onClick={() => setOpen((o) => !o)}>
         <span className="tx">
           <span className="t-cap muted">Business account</span>
           <span className="t-sub">{name || 'Your business'}</span>
@@ -64,8 +78,8 @@ function BusinessMenu({ name, onSignOut }: { name: string; onSignOut: () => void
         <Icon name="chevron" />
       </button>
       {open && (
-        <div className="menu" role="menu">
-          <button type="button" role="menuitem" onClick={onSignOut} autoFocus>
+        <div className="menu" id="business-menu">
+          <button type="button" onClick={onSignOut} autoFocus>
             Sign out
           </button>
         </div>
@@ -107,7 +121,7 @@ export function Workspace({ active, routeKey, children }: { active: NavKey; rout
         </nav>
         <div className="sb-foot">
           <Logo />
-          <ThemeToggle />
+          <ThemeToggle email={claim.owner.email} />
         </div>
       </aside>
       <main className={`main ${animate ? 'enter-rise' : ''}`} key={routeKey}>

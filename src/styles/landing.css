@@ -2,7 +2,9 @@
    The base rules are the calm static page (also what reduced motion gets). Pinning and scroll-driven states
    live in the prefers-reduced-motion: no-preference block at the end. */
 
-.ld { position: relative; color: var(--text-primary); }
+.ld { position: relative; color: var(--text-primary); background: var(--surface-canvas); min-height: 100vh; }
+/* The landing is always black (data-theme="dark" on .ld), whatever the app's theme; so is the page behind it. */
+html:has(.ld), html:has(.ld) body { background: var(--palette-near-black); color-scheme: dark; }
 .ld > :not(.ld-field) { position: relative; z-index: 1; }
 .ld-field { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; pointer-events: none; }
 
@@ -10,7 +12,7 @@
   position: fixed !important; top: 0; left: 0; right: 0; z-index: 15 !important; display: flex; justify-content: space-between; align-items: center;
   padding: 16px 40px; pointer-events: none;
 }
-.ld-nav .link, .ld-nav .theme-tg { pointer-events: auto; }
+.ld-nav .link { pointer-events: auto; }
 .ld-navr { display: flex; align-items: center; gap: 16px; }
 
 .ld-xl { font-weight: 300; font-size: 96px; line-height: 96px; letter-spacing: -1.92px; }

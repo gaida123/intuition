@@ -1,6 +1,8 @@
-// Resonance field: sand on a vibrating plate, the whole landing page is the plate. Ported from the prototype.
+// Resonance field: sand on a vibrating plate. Ported from the prototype.
 // Grains drift to the nodal lines of the current mode; the pointer (or a finger) scatters them.
-// Colours come from CSS variables at draw time, so light and dark both work.
+// By default the plate is the whole viewport and colours come from CSS variables at draw time, so light and dark
+// both work. Pass a host element to size the plate to that element instead (the start screens' brand panel), and a
+// fixed palette to draw in set colours.
 
 type Square = [number, number, number];
 type Circle = { c: 1; n: number; k: number };
@@ -23,6 +25,18 @@ const ALPHA = [0.4, 0.55, 0.8];
 const MAX_DPR = 1.5;
 const MAX_GRAINS = 14000;
 const MAX_GRAINS_PHONE = 5000;
+
+export interface FieldOptions {
+  /** Size the plate to this element (with a ResizeObserver). Default: the viewport. */
+  host?: HTMLElement;
+  /** Fixed colours and alphas for resting, lit and fast grains. Default: theme colours from CSS variables. */
+  palette?: { colours: [string, string, string]; alpha: [number, number, number] };
+  maxDpr?: number;
+  maxGrains?: number;
+  maxGrainsPhone?: number;
+  /** Grain size in px. Default: 1.4, or 1.2 when the plate is under 860px wide. */
+  grain?: number;
+}
 
 export class Field {
   cv: HTMLCanvasElement;
@@ -50,30 +64,51 @@ export class Field {
   last = 0;
   raf = 0;
   running = false;
+  opts: FieldOptions;
+  private ro: ResizeObserver | null = null;
 
-  constructor(cv: HTMLCanvasElement) {
+  constructor(cv: HTMLCanvasElement, opts: FieldOptions = {}) {
     this.cv = cv;
+    this.opts = opts;
     this.fit(true);
+    if (opts.host) {
+      // Follow the host's size. A paused plate (reduced motion, hidden tab) is settled again so it never shows stretched.
+      this.ro = new ResizeObserver(() => {
+        if (this.fit() && !this.running) this.settle();
+      });
+      this.ro.observe(opts.host);
+    }
   }
 
-  fit(force = false) {
-    const w = innerWidth, h = innerHeight;
+  /** Resize to the host or viewport. Returns true when the size changed. */
+  fit(force = false): boolean {
+    const host = this.opts.host;
+    const w = host ? host.clientWidth : innerWidth, h = host ? host.clientHeight : innerHeight;
     // Mobile browsers resize the viewport when the URL bar hides; ignore small height changes.
-    if (!force && w === this.w && Math.abs(h - this.h) < 120) return;
-    const d = Math.min(devicePixelRatio || 1, MAX_DPR);
+    if (!force && w === this.w && (host ? h === this.h : Math.abs(h - this.h) < 120)) return false;
+    const d = Math.min(devicePixelRatio || 1, this.opts.maxDpr ?? MAX_DPR);
     this.w = w;
     this.h = h;
     this.cv.width = Math.round(w * d);
     this.cv.height = Math.round(h * d);
     this.ctx = this.cv.getContext('2d');
     this.ctx?.setTransform(d, 0, 0, d, 0, 0);
-    const N = Math.min(w < 860 ? MAX_GRAINS_PHONE : MAX_GRAINS, Math.round((w * h) / 80));
+    const cap = w < 860 ? (this.opts.maxGrainsPhone ?? MAX_GRAINS_PHONE) : (this.opts.maxGrains ?? MAX_GRAINS);
+    const N = Math.min(cap, Math.round((w * h) / 80));
     if (N !== this.N) {
       this.N = N;
       this.p = new Float32Array(N * 2);
       this.v = new Float32Array(N * 2);
       this.scatter();
     }
+    return true;
+  }
+
+  /** Pointer position from client coordinates, relative to the host. */
+  pointAt(clientX: number, clientY: number) {
+    const r = this.opts.host?.getBoundingClientRect();
+    this.px = clientX - (r?.left ?? 0);
+    this.py = clientY - (r?.top ?? 0);
   }
 
   scatter() {
@@ -96,7 +131,27 @@ export class Field {
   }
 
   psi(x: number, y: number) {
+    if (this.grid) return this.sampleGrid(x, y);
     return this.mix >= 1 ? this.ps(this.cur, x, y) : this.ps(this.prev, x, y) * (1 - this.mix) + this.ps(this.cur, x, y) * this.mix;
+  }
+
+  /** While settling the plate holds one mode, so its shape is sampled once onto a grid and interpolated. */
+  private grid: { a: Float32Array; cols: number; rows: number } | null = null;
+  private static readonly CELL = 2;
+
+  private buildGrid() {
+    const c = Field.CELL, cols = Math.ceil(this.w / c) + 3, rows = Math.ceil(this.h / c) + 3;
+    const a = new Float32Array(cols * rows);
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) a[j * cols + i] = this.ps(this.cur, (i - 1) * c, (j - 1) * c);
+    this.grid = { a, cols, rows };
+  }
+
+  private sampleGrid(x: number, y: number) {
+    const g = this.grid!, c = Field.CELL;
+    const fx = Math.min(Math.max(x / c + 1, 0), g.cols - 1.001), fy = Math.min(Math.max(y / c + 1, 0), g.rows - 1.001);
+    const i = fx | 0, j = fy | 0, tx = fx - i, ty = fy - j, k = j * g.cols + i, a = g.a;
+    const top = a[k] + (a[k + 1] - a[k]) * tx, bottom = a[k + g.cols] + (a[k + g.cols + 1] - a[k + g.cols]) * tx;
+    return top + (bottom - top) * ty;
   }
 
   setSec(sec: Section) {
@@ -104,6 +159,24 @@ export class Field {
     this.sec = sec;
     this.mi = 0;
     this.go(MODES[sec][0]);
+  }
+
+  /** Travel to one mode of a section's list; the cycle then carries on from there. */
+  play(sec: Section, index: number) {
+    if (sec === this.sec && index === this.mi) return;
+    this.sec = sec;
+    this.mi = index;
+    this.go(MODES[sec][index]);
+  }
+
+  /** Start on a mode with no travel (pair with settle() for an already formed first frame). */
+  jumpTo(sec: Section, index: number) {
+    this.sec = sec;
+    this.mi = index;
+    this.cur = this.prev = MODES[sec][index];
+    this.mix = 1;
+    this.tMode = 0;
+    this.boost = 0;
   }
 
   go(M: Mode) {
@@ -165,12 +238,14 @@ export class Field {
       const ld = 1 - Math.min(1, Math.hypot(x - lx, y - ly) / LR);
       buckets[sp > 1.2 ? 2 : ld > 0.55 ? 1 : 0].push(x, y);
     }
-    const css = getComputedStyle(document.documentElement);
-    const q = w < 860 ? 1.2 : 1.4, al = this.alpha * this.dim;
+    const pal = this.opts.palette;
+    // Read from the canvas so a scoped theme (the always-dark landing) applies.
+    const css = pal ? null : getComputedStyle(this.cv);
+    const q = this.opts.grain ?? (w < 860 ? 1.2 : 1.4), al = this.alpha * this.dim;
     for (let b = 0; b < 3; b++) {
       const B = buckets[b];
-      c.fillStyle = css.getPropertyValue(COLOURS[b]).trim() || 'currentColor';
-      c.globalAlpha = ALPHA[b] * al;
+      c.fillStyle = pal ? pal.colours[b] : css!.getPropertyValue(COLOURS[b]).trim() || 'currentColor';
+      c.globalAlpha = (pal ? pal.alpha[b] : ALPHA[b]) * al;
       for (let k = 0; k < B.length; k += 2) c.fillRect(B[k], B[k + 1], q, q);
     }
     c.globalAlpha = 1;
@@ -183,8 +258,14 @@ export class Field {
     this.dim = this.dimT;
     const d = this.drive;
     this.drive = 0.6;
-    for (let k = 0; k < 160; k++) this.step(1 / 60);
+    // Most of the travel on the sampled plate (fast), then the last steps on the exact plate to sharpen the lines.
+    this.buildGrid();
+    for (let k = 0; k < 120; k++) this.step(1 / 60);
+    this.grid = null;
+    for (let k = 0; k < 40; k++) this.step(1 / 60);
     this.drive = d;
+    // Settling is not playing time: the next pattern change is a full cycle away.
+    this.tMode = 0;
     this.v.fill(0);
     this.draw();
   }
@@ -193,7 +274,7 @@ export class Field {
     if (!this.running) return;
     const dt = Math.min(0.05, (n - this.last) / 1000);
     this.last = n;
-    this.fit();
+    if (!this.opts.host) this.fit();
     this.dim += (this.dimT - this.dim) * Math.min(1, dt * 4);
     this.step(dt);
     this.draw();
@@ -210,5 +291,11 @@ export class Field {
   stop() {
     this.running = false;
     cancelAnimationFrame(this.raf);
+  }
+
+  destroy() {
+    this.stop();
+    this.ro?.disconnect();
+    this.ro = null;
   }
 }

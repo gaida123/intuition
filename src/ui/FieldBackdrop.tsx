@@ -20,7 +20,7 @@ export function FieldBackdrop({ section, dim = 0.6 }: { section: Section; dim?: 
       addEventListener('resize', redraw);
       return () => { mut.disconnect(); removeEventListener('resize', redraw); field.current = null; };
     }
-    const point = (e: PointerEvent) => { f.px = e.clientX; f.py = e.clientY; };
+    const point = (e: PointerEvent) => f.pointAt(e.clientX, e.clientY);
     const away = () => { f.px = f.py = -1e4; };
     const vis = () => (document.hidden ? f.stop() : f.start());
     addEventListener('pointermove', point, { passive: true });

@@ -66,6 +66,12 @@ server/index.ts             Express AI API (port 8787): POST /api/read-document,
 7. **Fonts are licensed.** `public/fonts/` is gitignored; never commit TWK Lausanne files or serve them from a public CDN.
 8. **Adding a Claim field:** `types.ts`, both builders in `demo.ts`, the screen that edits it, `pdf.ts` if the adjuster should see it, and `supabase/schema.sql`.
 
+## Theme and sand
+
+- **Light and dark** (`handoff/theme-switch/PRD.md`, `src/lib/theme.ts`). `index.html` sets `data-theme` before first paint (saved choice, else the OS). The only control is the round sun/moon toggle beside the sidebar logo (moved there from the business menu at the owner's request, Nov 30); a press reveals the new theme through a View Transition circle with a halftone ring, growing from the button. Everything else (load, OS change, sign-in restoring the account's choice) switches instantly. Colours that are not plain tokens need theme variants in `tokens.css` (see `--chart-missed-*`).
+- **Always black:** the landing (`data-theme="dark"` on `.ld`; dark tokens also apply to any element carrying it) and the start screens' sand panel. Neither follows the setting.
+- **Sand** (`src/screens/landing/field.ts`): one engine. The landing and the setup backdrop use the viewport; the start screens' panel (`src/ui/AuthLayout.tsx`, `handoff/start-sand-panel/PRD.md`) passes a host element and a fixed palette. The panel stays mounted across Create account, Sign in and Check your email.
+
 ## Commands
 
 ```bash

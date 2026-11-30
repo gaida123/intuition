@@ -7,7 +7,6 @@ import { money } from '../lib/format';
 import { navigate, prefersReducedMotion } from '../lib/router';
 import { Button, TextLink } from '../ui/controls';
 import { Logo } from '../ui/icons';
-import { ThemeToggle } from '../ui/Workspace';
 import { runDemo } from './landing/demos';
 import { Field, type Section } from './landing/field';
 import { ChartCard, DashboardPreview, PackagePreview, PaymentsPreview, ReceiptsPreview, TOTALS, WhatHappenedPreview } from './landing/Previews';
@@ -46,8 +45,8 @@ function Ticker({ items, dir }: { items: string[][]; dir: 1 | -1 }) {
 function Actions({ center }: { center?: boolean }) {
   return (
     <div className={`ld-acts${center ? ' c' : ''}`}>
+      {/* Sign in lives once, in the top bar, which stays on screen while scrolling. */}
       <Button primary onClick={() => navigate('create')}>Create account</Button>
-      <TextLink onClick={() => navigate('sign-in')}>Sign in</TextLink>
     </div>
   );
 }
@@ -95,7 +94,7 @@ export function Landing() {
     }
 
     // Touch and pointer scatter the sand.
-    const point = (x: number, y: number) => { field.px = x; field.py = y; };
+    const point = (x: number, y: number) => field.pointAt(x, y);
     const away = () => point(-1e4, -1e4);
     on('pointermove', (e) => point(e.clientX, e.clientY), { passive: true });
     on('pointerdown', (e) => point(e.clientX, e.clientY), { passive: true });
@@ -245,13 +244,12 @@ export function Landing() {
   }, [mo]);
 
   return (
-    <div className="ld" ref={root}>
+    <div className="ld" ref={root} data-theme="dark">
       <canvas className="ld-field" aria-hidden="true" />
       <header className="ld-nav">
         <Logo />
         <div className="ld-navr">
           <TextLink onClick={() => navigate('sign-in')}>Sign in</TextLink>
-          <ThemeToggle />
         </div>
       </header>
 
