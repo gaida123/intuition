@@ -9,6 +9,7 @@ import { Button, TextLink } from '../ui/controls';
 import { Logo } from '../ui/icons';
 import { runDemo } from './landing/demos';
 import { Field, type Section } from './landing/field';
+import { ThemeToggle } from '../ui/ThemeToggle';
 import { ChartCard, DashboardPreview, PackagePreview, PaymentsPreview, ReceiptsPreview, TOTALS, WhatHappenedPreview } from './landing/Previews';
 
 const TICK1 = [['Receipt matched', '$860.00'], ['Proof of loss due', 'Dec 23'], ['Advance received', '$10,000.00'], ['Insurer answer due', 'Dec 1']];
@@ -244,12 +245,13 @@ export function Landing() {
   }, [mo]);
 
   return (
-    <div className="ld" ref={root} data-theme="dark">
+    <div className="ld" ref={root}>
       <canvas className="ld-field" aria-hidden="true" />
       <header className="ld-nav">
         <Logo />
         <div className="ld-navr">
           <TextLink onClick={() => navigate('sign-in')}>Sign in</TextLink>
+          <ThemeToggle />
         </div>
       </header>
 

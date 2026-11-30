@@ -203,7 +203,7 @@ textarea.inp:focus { padding: 11px; }
 .nav a[aria-current='page'] { background: var(--surface-selected); color: var(--text-primary); }
 .nav a span { flex: 1; }
 /* Light and dark: the round toggle beside the sidebar logo (the one round element, asked for by the user) */
-.sb-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sb-foot { margin-top: auto; display: flex; align-items: center; gap: 12px; }
 .theme-tg {
   width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--stroke-subtle); background: var(--surface-panel); color: var(--text-primary);
   display: grid; place-items: center; cursor: pointer; flex: none; transition: background-color var(--dur-hover) var(--ease);
@@ -213,6 +213,9 @@ textarea.inp:focus { padding: 11px; }
 /* The theme reveal: the new theme grows through a circle (clip animated in theme.ts); the old screen stays put. */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-group(root) { animation: none; }
+/* Going back to light: the old (dark) screen sits on top and closes into the button. */
+:root.theme-closing::view-transition-old(root) { z-index: 2; }
+:root.theme-closing::view-transition-new(root) { z-index: 1; }
 ::view-transition-group(theme-ring), ::view-transition-old(theme-ring), ::view-transition-new(theme-ring) { animation: none; }
 .theme-ring { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 50; view-transition-name: theme-ring; }
 

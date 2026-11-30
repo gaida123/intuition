@@ -1,7 +1,7 @@
 // Light and dark mode (handoff/theme-switch/PRD.md).
 // index.html applies the theme before first paint: the saved choice, else the OS setting.
-// A press on the Light/Dark control reveals the new theme as a circle growing from the segment, with a ring of
-// halftone blue dots riding its edge. Anything else (restore on load, OS change, sign-in) switches instantly.
+// A press on the toggle reveals dark as a circle growing from the button, and light as the dark closing back into
+// it, with a ring of halftone blue dots riding the circle's edge. Anything else (restore on load, OS change, sign-in) switches instantly.
 
 import { useSyncExternalStore } from 'react';
 import { prefersReducedMotion } from './router';
@@ -100,9 +100,15 @@ export function switchTheme(next: Theme, origin: { x: number; y: number }, email
   }
 
   const { innerWidth: w, innerHeight: h } = window;
-  // Grow until the ring has left the far corner, so the edge exits the screen rather than stopping in view.
+  // The circle reaches past the far corner by the ring's width, so the edge is fully off screen at the open end.
   const end = Math.hypot(Math.max(origin.x, w - origin.x), Math.max(origin.y, h - origin.y)) + RING;
+  // Dark grows out of the button. Going back to light plays it in reverse: the dark closes in from the outside
+  // and shrinks back into the button, the old screen on top of the new one.
+  const closing = next === 'light';
+  const root = document.documentElement;
+  root.classList.toggle('theme-closing', closing);
   let ring: HTMLCanvasElement | null = null;
+  let clipAnim: Animation | null = null;
 
   const vt = doc.startViewTransition(() => {
     apply(next);
@@ -111,18 +117,29 @@ export function switchTheme(next: Theme, origin: { x: number; y: number }, email
   });
   active = vt;
 
+  const at = `at ${origin.x}px ${origin.y}px`;
   vt.ready
     .then(() => {
-      const clip = document.documentElement.animate(
-        { clipPath: [`circle(0px at ${origin.x}px ${origin.y}px)`, `circle(${end}px at ${origin.x}px ${origin.y}px)`] },
-        { duration: DURATION, easing: `cubic-bezier(${P1X}, ${P1Y}, ${P2X}, ${P2Y})`, pseudoElement: '::view-transition-new(root)', fill: 'both' },
-      );
+      const clip = (clipAnim = closing
+        ? // Mirror of the opening curve: quick from the edges, slowing as it lands on the button.
+          root.animate(
+            { clipPath: [`circle(${end}px ${at})`, `circle(0px ${at})`] },
+            { duration: DURATION, easing: `cubic-bezier(${1 - P2X}, ${1 - P2Y}, ${1 - P1X}, ${1 - P1Y})`, pseudoElement: '::view-transition-old(root)', fill: 'both' },
+          )
+        : root.animate(
+            { clipPath: [`circle(0px ${at})`, `circle(${end}px ${at})`] },
+            { duration: DURATION, easing: `cubic-bezier(${P1X}, ${P1Y}, ${P2X}, ${P2Y})`, pseudoElement: '::view-transition-new(root)', fill: 'both' },
+          ));
       // The ring reads the clip animation's own clock, so it always rides the circle's edge.
       const tick = () => {
         if (!ring?.isConnected) return;
-        const ms = Number(clip.currentTime ?? 0);
-        drawRing(ring, origin.x, origin.y, end * easeIn(Math.min(1, ms / DURATION)), Math.min(1, ms / FADE_IN));
-        if (ms < DURATION) requestAnimationFrame(tick);
+        const k = Math.min(1, Number(clip.currentTime ?? 0) / DURATION);
+        const ms = k * DURATION;
+        const r = end * easeIn(closing ? 1 - k : k);
+        // Opening: the ring fades in at the button. Closing: it fades out as it lands on the button.
+        const alpha = closing ? Math.min(1, (DURATION - ms) / FADE_IN) : Math.min(1, ms / FADE_IN);
+        drawRing(ring, origin.x, origin.y, r, alpha);
+        if (k < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     })
@@ -130,7 +147,12 @@ export function switchTheme(next: Theme, origin: { x: number; y: number }, email
 
   vt.finished.finally(() => {
     (ring as HTMLCanvasElement | null)?.remove();
-    if (active === vt) active = null;
+    // A filling animation would otherwise outlive this reveal and clip the next one's snapshot.
+    (clipAnim as Animation | null)?.cancel();
+    if (active === vt) {
+      active = null;
+      root.classList.remove('theme-closing');
+    }
   });
 }
 

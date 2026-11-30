@@ -68,8 +68,8 @@ server/index.ts             Express AI API (port 8787): POST /api/read-document,
 
 ## Theme and sand
 
-- **Light and dark** (`handoff/theme-switch/PRD.md`, `src/lib/theme.ts`). `index.html` sets `data-theme` before first paint (saved choice, else the OS). The only control is the round sun/moon toggle beside the sidebar logo (moved there from the business menu at the owner's request, Nov 30); a press reveals the new theme through a View Transition circle with a halftone ring, growing from the button. Everything else (load, OS change, sign-in restoring the account's choice) switches instantly. Colours that are not plain tokens need theme variants in `tokens.css` (see `--chart-missed-*`).
-- **Always black:** the landing (`data-theme="dark"` on `.ld`; dark tokens also apply to any element carrying it) and the start screens' sand panel. Neither follows the setting.
+- **Light and dark** (`handoff/theme-switch/PRD.md`, `src/lib/theme.ts`). `index.html` sets `data-theme` before first paint (saved choice, else the OS). The control is the round sun/moon toggle (`src/ui/ThemeToggle.tsx`) beside the sidebar logo and in the landing's top bar (moved out of the business menu at the owner's request, Nov 30). Dark grows out of the button as a View Transition circle with a halftone ring; light plays it in reverse, closing back into the button. Everything else (load, OS change, sign-in restoring the account's choice) switches instantly. Colours that are not plain tokens need theme variants in `tokens.css` (see `--chart-missed-*`).
+- **Always black:** the start screens' sand panel. The landing follows the theme and has its own toggle (owner's request, overriding the theme PRD). Dark tokens also apply to any element carrying `data-theme="dark"`.
 - **Sand** (`src/screens/landing/field.ts`): one engine. The landing and the setup backdrop use the viewport; the start screens' panel (`src/ui/AuthLayout.tsx`, `handoff/start-sand-panel/PRD.md`) passes a host element and a fixed palette. The panel stays mounted across Create account, Sign in and Check your email.
 
 ## Commands

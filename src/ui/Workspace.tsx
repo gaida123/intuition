@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { navigate, prefersReducedMotion } from '../lib/router';
-import { switchTheme, useTheme } from '../lib/theme';
 import { useClaim } from '../lib/store';
 import { Icon, Logo, type IconName } from './icons';
+import { ThemeToggle } from './ThemeToggle';
 
 export type NavKey = 'dashboard' | 'costs' | 'lost-income' | 'payments' | 'package' | 'details';
 
@@ -16,35 +16,6 @@ const NAV: { key: NavKey; label: string; icon: IconName }[] = [
   { key: 'package', label: 'Claim package', icon: 'folder' },
   { key: 'details', label: 'Claim details', icon: 'shield' },
 ];
-
-/** The light and dark toggle beside the sidebar logo. The new theme grows out of the button (lib/theme.ts). */
-function ThemeToggle({ email }: { email: string }) {
-  const theme = useTheme();
-  const [said, setSaid] = useState('');
-  const dark = theme === 'dark';
-  return (
-    <>
-      <button
-        type="button"
-        className="theme-tg"
-        aria-label="Dark mode"
-        aria-pressed={dark}
-        title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-        onClick={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          const next = dark ? 'light' : 'dark';
-          switchTheme(next, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, email);
-          setSaid(next === 'dark' ? 'Dark mode on' : 'Light mode on');
-        }}
-      >
-        <Icon name={dark ? 'sun' : 'moon'} />
-      </button>
-      <p className="sr-only" role="status" aria-live="polite">
-        {said}
-      </p>
-    </>
-  );
-}
 
 function BusinessMenu({ name, onSignOut }: { name: string; onSignOut: () => void }) {
   const [open, setOpen] = useState(false);
