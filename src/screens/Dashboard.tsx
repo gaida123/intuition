@@ -1,13 +1,15 @@
-// Dashboard: greeting, then Your claim, Lost income and Key dates. No to-do list (removed Nov 29).
+// Dashboard: greeting, then What to do next, Your claim, its steps, Lost income and Key dates.
 
 import { useState } from 'react';
 import { closedUntil } from '../lib/totals';
 import { firstName, greeting, money, moneyWhole } from '../lib/format';
 import { navigate, prefersReducedMotion } from '../lib/router';
 import { useClaim } from '../lib/store';
+import { ClaimSteps } from '../ui/ClaimSteps';
 import { TextLink } from '../ui/controls';
 import { KeyDates } from '../ui/KeyDates';
 import { ChartLegend, LostIncomeChart } from '../ui/LostIncomeChart';
+import { TodoList } from '../ui/TodoList';
 import { useCountUp } from '../ui/Workspace';
 
 export function Dashboard() {
@@ -23,6 +25,8 @@ export function Dashboard() {
         <h1 className="t-title">{greeting()}{name ? `, ${name}` : ''}</h1>
         <hr className="rule" />
       </header>
+
+      <TodoList claim={claim} totals={totals} />
 
       <section className="card yc" aria-labelledby="yc-title">
         <h2 className="t-head" id="yc-title">Your claim</h2>
@@ -56,6 +60,8 @@ export function Dashboard() {
           </div>
         </div>
       </section>
+
+      <ClaimSteps claim={claim} totals={totals} />
 
       <section className="card chart-card" aria-labelledby="li-title">
         <h2 className="t-head" id="li-title">Lost income</h2>

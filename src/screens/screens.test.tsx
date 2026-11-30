@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import type { ReactElement } from 'react';
 import { demoClaim } from '../lib/demo';
+import { emptyClaim } from '../lib/demo';
 import { SETUP_PATHS } from '../lib/router';
 import { StoreProvider } from '../lib/store';
 import type { Claim } from '../types';
@@ -50,6 +51,20 @@ describe('screens', () => {
     expect(out).toContain('$36,172.00');
     expect(out).toContain('$2,512.50');
     expect(out).toContain('Key dates');
+    expect(out).toContain('What to do next');
+    expect(out).toContain('Send your answer to Jordan');
+    expect(out).toContain('Review 3 receipts');
+    expect(out).toContain('Send your claim to Coastal Mutual');
+    expect(out).toContain('Your claim, step by step');
+    expect(out).toContain('You are on step 1 of 5.');
+    expect(out).toContain('Paid');
+    expect(out).toContain('Still to come');
+  });
+
+  it('renders the dashboard for a new claim', () => {
+    const out = html(<Dashboard />, emptyClaim('Sam Lee', 'sam@example.com'));
+    expect(out).toContain('Add your insurance policy');
+    expect(out).toContain('Add your receipts and sales.');
   });
 
   it('renders costs, lost income, payments, requests and details', () => {
