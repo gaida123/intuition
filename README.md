@@ -19,12 +19,13 @@ Open http://localhost:5000. Create account is prefilled with Ruben’s details: 
 
 The app uses TWK Lausanne, a licensed font. It is **not** in this repo and must never be committed (the repo is public). Put `TWKLausanne-300.woff2` and `TWKLausanne-400.woff2` in `public/fonts/`; that folder is gitignored. Without them the app falls back to the system font.
 
-### Fictional demo reading and storage
+### Demo reading
 
 No AI key is needed. The original PNG files in `sample-data/receipts/` and
 `sample-data/insurer-letter.png` are recognised by SHA-256 and return a preset
 reading after about 1.5 seconds. The UI labels these results **Demo reading**.
-Any other document requires manual entry. No external AI requests are made.
+Any other file is typed by hand. The original Claude prompts are kept in
+`server/index.ts` for the live version.
 
 Claims save to Replit PostgreSQL, with localStorage as an offline fallback.
 Uploaded documents remain in this browser's IndexedDB, and package PDFs
@@ -82,6 +83,21 @@ All businesses and amounts are fictional.
 | Demo | `src/data/rubens-store.json` (the handoff's `demo-data.json`), turned into a claim by `src/lib/demo.ts` |
 | Lost income | `src/lib/sales.ts`: same days last year times measured growth, minus actual sales |
 | PDF | pdf-lib in the browser, loaded only when someone downloads |
-| Storage | Replit PostgreSQL claims with localStorage fallback; uploaded documents in browser IndexedDB |
+| Storage | Claims and the waitlist in Replit PostgreSQL; uploaded files in the browser (IndexedDB) |
+
+## How we used Replit
+
+| Replit service | What we used it for |
+| --- | --- |
+| Replit Agent | Imported this GitHub repo and built persistence, demo reading, Gmail sending and the `#/join` waitlist, one task at a time, mostly in Free Mode |
+| Replit PostgreSQL | Claims and waitlist |
+| Gmail connector | Send claim emails the PDF package; demo sends go only to our own inbox, are rate limited, and mark a claim sent only after Gmail accepts it |
+| Secrets and environment | Configuration such as the database connection and session signing secret |
+| Autoscale publishing | The app is live at [intuition-mgamzar1.replit.app](https://intuition-mgamzar1.replit.app) |
+
+App Storage and Replit AI Integrations weren't available on our plan, so files
+stay in the browser and document reading uses demo presets. The app uses
+PostgreSQL for claims and waitlist records, and the connected Gmail inbox for
+explicitly confirmed demo claim emails.
 
 See [AGENTS.md](AGENTS.md) for how the code fits together and the rules it keeps.
