@@ -196,7 +196,7 @@ export function Workspace({ active, routeKey, children }: { active: NavKey; rout
         </nav>
         <div className="sb-foot" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
           <a className="link t-cap sb-join-link" href="#/join">Join the founding owners list</a>
-          <Logo />
+          <Logo homeLink={routeKey !== 'dashboard'} />
         </div>
       </aside>
       <main className={`main ${animate ? 'enter-rise' : ''}`} key={routeKey}>

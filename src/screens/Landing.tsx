@@ -250,7 +250,7 @@ export function Landing() {
     <div className="ld" ref={root}>
       <canvas className="ld-field" aria-hidden="true" />
       <header className="ld-nav">
-        <Logo />
+        <Logo homeLink />
         <div className="ld-navr">
           <TextLink onClick={() => navigate('sign-in')}>Sign in</TextLink>
         </div>

@@ -55,6 +55,16 @@ describe('screens', () => {
     const landing = html(<Landing />, null);
     expect(landing).not.toContain('aria-label="Dark mode"');
   });
+  it('links the logo home except on the dashboard', () => {
+    const landing = html(<Landing />, null);
+    const setup = html(<Setup step="business" returnTo={null} />);
+    const dashboard = html(<Workspace active="dashboard" routeKey="dashboard">Demo</Workspace>);
+    const costs = html(<Workspace active="costs" routeKey="costs">Demo</Workspace>);
+    expect(landing).toContain('href="#/" aria-label="Intuition home"');
+    expect(setup).toContain('href="#/" aria-label="Intuition home"');
+    expect(dashboard).not.toContain('aria-label="Intuition home"');
+    expect(costs).toContain('href="#/" aria-label="Intuition home"');
+  });
 
   it.each(['policy', 'receipts', 'sales'] as const)('labels the %s upload step as a demo', (step) => {
     const notice = "Demo version: please don't upload real documents yet.";

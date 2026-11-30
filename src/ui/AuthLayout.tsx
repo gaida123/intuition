@@ -96,7 +96,7 @@ export function AuthLayout({ route, children }: { route: AuthRoute; children: Re
       <SandPanel route={route} />
       <div className="side-form">
         <div className="top">
-          <Logo />
+          <Logo homeLink />
           <ThemeToggle />
         </div>
         <div className="form enter-rise" key={route}>

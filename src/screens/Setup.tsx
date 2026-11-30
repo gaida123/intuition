@@ -71,7 +71,7 @@ export function Setup({ step, returnTo }: { step: Step; returnTo: string | null 
     <div className="setup">
       <FieldBackdrop section={BACKDROP[n]} />
       <div className="top">
-        <Logo />
+        <Logo homeLink />
         <TextLink tone="quiet" onClick={exit}>Exit setup</TextLink>
       </div>
       <div className="col">

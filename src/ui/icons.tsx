@@ -42,10 +42,10 @@ export function CalendarGlyph() {
   );
 }
 
-/** Logo: symbol plus wordmark. Not a link inside the workspace. */
-export function Logo() {
-  return (
-    <span className="logo">
+/** Logo: symbol plus wordmark. The workspace dashboard keeps the non-link version. */
+export function Logo({ homeLink = false }: { homeLink?: boolean }) {
+  const mark = (
+    <>
       <svg viewBox="0 0 18 20" aria-hidden="true">
         <path
           fill="currentColor"
@@ -53,8 +53,11 @@ export function Logo() {
         />
       </svg>
       Intuition
-    </span>
+    </>
   );
+  return homeLink
+    ? <a className="logo" href="#/" aria-label="Intuition home">{mark}</a>
+    : <span className="logo">{mark}</span>;
 }
 
 const RING_CENTRES: [number, number][] = [
