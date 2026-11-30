@@ -46,25 +46,29 @@ describe('screens', () => {
   it('renders the dashboard', () => {
     const out = html(<Dashboard />);
     expect(out).toContain('Ruben');
-    expect(out).toContain('of $38,684.50 claimed');
-    expect(out).toContain('$22,684.50');
-    expect(out).toContain('$36,172.00');
-    expect(out).toContain('$2,512.50');
-    expect(out).toContain('Key dates');
-    expect(out).toContain('What to do next');
+    expect(out).toContain('Step 1 of 5: Get your claim ready.');
+    expect(out).toContain('Your next step');
     expect(out).toContain('Send your answer to Jordan');
-    expect(out).toContain('Review 3 receipts');
-    expect(out).toContain('Send your claim to Coastal Mutual');
-    expect(out).toContain('Your claim, step by step');
-    expect(out).toContain('You are on step 1 of 5.');
-    expect(out).toContain('Paid');
-    expect(out).toContain('Still to come');
+    expect(out).toContain('Due in 2 days (Dec 1).');
+    expect(out).toContain('Answer Jordan');
+    expect(out).toContain('See everything left (3 more)');
+    expect(out).toContain('Coastal Mutual has paid you $16,000 so far.');
+    expect(out).toContain('You have asked for $22,684.50 more.');
+    expect(out).toContain('Coming up');
+    expect(out).toContain('Jordan’s question: in 2 days (Dec 1)');
+    expect(out).toContain('Last day to send your claim: in 24 days (Dec 23)');
+    for (const gone of ['Review 3 receipts', 'Key dates', 'Lost income', 'Costs', 'Still to come', 'claimed', 'step by step', 'Proof of loss', 'Insurer answer']) {
+      expect(out).not.toContain(gone);
+    }
+    expect(out).not.toMatch(/\bowe/i);
   });
 
   it('renders the dashboard for a new claim', () => {
     const out = html(<Dashboard />, emptyClaim('Sam Lee', 'sam@example.com'));
+    expect(out).toContain('Step 1 of 5: Get your claim ready.');
     expect(out).toContain('Add your insurance policy');
-    expect(out).toContain('Add your receipts and sales.');
+    expect(out).toContain('No money paid yet.');
+    expect(out).toContain('No dates coming up.');
   });
 
   it('renders costs, lost income, payments, requests and details', () => {

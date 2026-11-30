@@ -1,7 +1,7 @@
 // Dashboard to-do list: the next things to do, built from the claim. Finished items drop off the list.
 
 import type { Claim } from '../types';
-import { count, day, firstName, shortInsurer } from './format';
+import { count, firstName, inDays, shortInsurer } from './format';
 import type { Totals } from './totals';
 import { askedFor } from '../ui/KeyDates';
 
@@ -20,8 +20,8 @@ export function todoItems(claim: Claim, totals: Totals): TodoItem[] {
     items.push({
       key: `request-${r.id}`,
       title: `Send your answer to ${firstName(r.askedBy) || 'your insurer'}`,
-      note: (what ? `They want your ${what}.` : 'They asked you a question.') + (r.due ? ` Due ${day(r.due)}.` : ''),
-      action: 'Open request',
+      note: (what ? `They want your ${what}.` : 'They asked you a question.') + (r.due ? ` Due ${inDays(r.due, totals.today)}.` : ''),
+      action: `Answer ${firstName(r.askedBy) || 'your insurer'}`,
       to: 'requests',
     });
   }
@@ -69,7 +69,7 @@ export function todoItems(claim: Claim, totals: Totals): TodoItem[] {
       note: items.length
         ? 'Finish the items above first.'
         : claim.policy.proofOfLossDue
-          ? `Everything is ready. Send it by ${day(claim.policy.proofOfLossDue)}.`
+          ? `Everything is ready. Due ${inDays(claim.policy.proofOfLossDue, totals.today)}.`
           : 'Everything is ready to send.',
       action: 'Review and send',
       to: 'package',

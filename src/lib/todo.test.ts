@@ -25,7 +25,8 @@ describe('dashboard to-do list', () => {
       'Send your claim to Coastal Mutual',
     ]);
     expect(items.map((i) => i.to)).toEqual(['requests', 'costs', 'lost-income', 'package']);
-    expect(items[0].note).toBe('They want your October bank statement. Due Dec 1.');
+    expect(items[0].note).toBe('They want your October bank statement. Due in 2 days (Dec 1).');
+    expect(items[0].action).toBe('Answer Jordan');
     expect(items[items.length - 1].note).toBe('Finish the items above first.');
   });
 
@@ -34,7 +35,9 @@ describe('dashboard to-do list', () => {
     const items = todoItems(c, computeTotals(c));
     expect(items).toHaveLength(1);
     expect(items[0].key).toBe('send');
-    expect(items[0].note).toBe('Everything is ready. Send it by Dec 23.');
+    expect(items[0].note).toBe('Everything is ready. Due in 24 days (Dec 23).');
+    const passed = { ...c, demoToday: '2026-12-26' };
+    expect(todoItems(passed, computeTotals(passed))[0].note).toBe('Everything is ready. Due 3 days ago (Dec 23).');
   });
 
   it('is empty once the claim is sent', () => {
